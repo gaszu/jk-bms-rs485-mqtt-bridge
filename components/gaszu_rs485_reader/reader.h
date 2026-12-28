@@ -115,7 +115,7 @@ class Reader : public Component, public uart::UARTDevice {
     json+=",\"availability_mode\":\"all\",\"availability\":[{\"topic\":\""+bridge()+"/availability\"},{\"topic\":\""+b+(f.diagnostic?"/diagnostics/seen":"/availability")+"\"}";
     if(f.unsupported&&!stage_candidate_)json+=",{\"topic\":\""+b+"/unsupported\"}";
     if(index==64)json+=",{\"topic\":\""+b+"/diagnostics/time_valid\"}";
-    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+bridge_id_+" "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.0\"}}";
+    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.1\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",json,true);
   }
   // Additional fields have their own diagnostic entity IDs and per-field
@@ -143,7 +143,7 @@ class Reader : public Component, public uart::UARTDevice {
     if(!diag)j+=",{\"topic\":\""+topic+"/availability\"}";
     if(diag&&diagnostic>0)j+=",{\"topic\":\""+b+"/settings/seen\"}";
     if(diag&&diagnostic==1)j+=",{\"topic\":\""+b+"/settings/time_valid\"}";
-    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+bridge_id_+" "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.0\"}}";
+    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.1\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",j,true);
   }
   std::string utc_timestamp(){

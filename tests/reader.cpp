@@ -19,7 +19,10 @@ int main(int argc,char **){
  data(5,true);steps(2); // SETUP alone must never create a phantom BMS
  for(int a=1;a<=4;++a){data(a,true);data(a);steps(2);}
  steps(900);std::set<std::string> cfg,states;unsigned unsupported=0;size_t max_config_packet=0;
- for(auto&m:broker.messages){if(m.topic.find("/config")!=std::string::npos){assert(m.retain);max_config_packet=std::max(max_config_packet,m.payload.size()+m.topic.size());assert(m.payload.size()+m.topic.size()<2048);assert(m.payload.find("command_topic")==std::string::npos);cfg.insert(m.topic);if(m.payload.find("/unsupported")!=std::string::npos)++unsupported;}
+ for(auto&m:broker.messages){if(m.topic.find("/config")!=std::string::npos){assert(m.retain);
+    // All 202 configs per BMS share the user-facing name but retain namespace IDs.
+    unsigned match=0;for(int a=1;a<=4;++a){std::string id="jkbms_gaszu-esp32-bench_bms_"+std::to_string(a);if(m.topic.find(id+"_")!=std::string::npos){assert(m.payload.find("\"name\":\"JK-BMS "+std::to_string(a)+"\"")!=std::string::npos);assert(m.payload.find("\"identifiers\":[\""+id+"\"]")!=std::string::npos);++match;}}
+    assert(match==1);assert(m.payload.find("JK-BMS gaszu-esp32-bench")==std::string::npos);max_config_packet=std::max(max_config_packet,m.payload.size()+m.topic.size());assert(m.payload.size()+m.topic.size()<2048);assert(m.payload.find("command_topic")==std::string::npos);cfg.insert(m.topic);if(m.payload.find("/unsupported")!=std::string::npos)++unsupported;}
   if(m.topic.find("/BMS_")!=std::string::npos&&!m.retain)states.insert(m.topic);}
  assert(cfg.size()==808&&unsupported==(candidate?0:8));assert(states.size()==(candidate?808:800));
  unsigned original=0;for(auto &topic:cfg)if(topic.find("_setting_")==std::string::npos&&topic.find("_data_")==std::string::npos)++original;
@@ -59,4 +62,11 @@ int main(int argc,char **){
  broker.fail=false;steps(900);assert(count(address(3)+"/availability","online")==prior_data_online+1);
  assert(count(address(3)+"/diagnostics/last_data_at","2026-01-01T12:00:00Z")==last_count); // no clock => no fake new timestamp
  assert(count(address(3)+"/diagnostics/time_valid","offline")>=2);
+ // A second bridge can have the same display name, but never the same device
+ // identifier or discovery object. Independently instantiate its mock reader.
+ Reader other;other.set_bridge_id("another-bridge");other.set_discovery_prefix("homeassistant");other.set_freshness_ms(10000);other.set_setup_freshness_ms(20000);
+ for(unsigned i=0;i<100;++i){other.loop();++clock_ms;}for(auto x:frame(1,true))other.rx.push_back(x);for(auto x:frame(1))other.rx.push_back(x);
+ for(unsigned i=0;i<1000;++i){other.loop();++clock_ms;}
+ unsigned other_count=0;for(auto&m:broker.messages)if(m.topic.find("/config")!=std::string::npos&&m.topic.find("jkbms_another-bridge_bms_1_")!=std::string::npos){assert(m.payload.find("\"name\":\"JK-BMS 1\"")!=std::string::npos);assert(m.payload.find("\"identifiers\":[\"jkbms_another-bridge_bms_1\"]")!=std::string::npos);++other_count;}
+ assert(other_count==202);
 }

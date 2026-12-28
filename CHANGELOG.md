@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — public test source (offline development)
+
+- Device display names: `JK-BMS <address>`, without a namespace suffix.
+- All 808 definitions and their existing identifiers/topics remain stable for the same bridge ID.
+- Cross-bridge identity checks, migration plan and read-only timestamp diagnosis. No deployment.
+
 ## 0.1.0 — public test source (offline development)
 
 - 63 passive read-only SETUP settings, 70 DATA diagnostics, three SETUP freshness diagnostics.

@@ -1,4 +1,4 @@
-# GASZU RS485 MQTT Bridge — firmware experiment 0.1.0
+# GASZU RS485 MQTT Bridge — firmware experiment 0.1.1
 
 ![GASZU Royal emblem](assets/branding/gaszu-logo.png)
 
@@ -22,7 +22,7 @@ Static addressing is optional and disabled in the example. No network identifier
 credentials or device addresses from a real installation are included. Configuration
 validation is not authorization to flash firmware or connect it to a live bus.
 
-**Public test source 0.1.0, not a production release or installed replacement.** The Waveshare
+**Public test source 0.1.1, not a production release or installed replacement.** The Waveshare
 ESP32-S3-RS485-CAN device receives the existing JK-BMS traffic, validates complete
 transactions, decodes manufacturer register-page fields, and publishes native
 MQTT Discovery. YamBMS remains the only master on RS485-2. No HA add-on decoder,
@@ -38,6 +38,15 @@ YamBMS (master) <====== RS485-2 ======> JK-BMS addresses 1..15
                    UART -> validate -> decoder
                    -> MQTT publisher -> broker -> Home Assistant
 ```
+
+## New in 0.1.1: device display name
+
+MQTT device names are now exactly **JK-BMS 1**, **JK-BMS 2**, etc., with no
+bridge namespace in the visible name. All 808 discovery definitions,
+unique IDs, topic mapping, telemetry and guard behavior remain unchanged
+for the same bridge ID. Existing manually renamed devices may retain their
+user name in Home Assistant. See the [migration plan](MIGRATION.md); display
+names alone do not authorize a namespace migration or deletion.
 
 ## New in 0.1.0: passive settings and additional DATA
 

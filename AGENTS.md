@@ -1,4 +1,4 @@
-# GASZU direct firmware experiment — 0.1.0
+# GASZU direct firmware experiment — 0.1.1
 
 - This is public test source, an offline prototype, not a release or installation candidate. No
   live changes, OTA, BMS commands, or second master without explicit user
@@ -47,3 +47,8 @@
 - Register catalog is documentary only, independently compiled from manufacturers’
   technical facts. Keep model/FW and transport evidence separate; preserve
   source citations, do not redistribute source PDFs or private captures.
+
+- Device display names are exactly `JK-BMS <address>`. Never add bridge ID to
+  display name; preserve namespaced device identifiers and unique IDs.
+  Namespace migration requires verified exclusivity and acceptance; no global
+  purge or automatic device deletion.

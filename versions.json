@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "public-test-source-not-production-released",
   "files": {
     ".github/workflows/ci.yml": {
@@ -11,12 +11,12 @@
       "sha256": "2f533e9e670dd55c07510cedb30c0ccb9a522bc7eb70852e3279a588adacc7c8"
     },
     "AGENTS.md": {
-      "version": "0.1.0",
-      "sha256": "2082fd1bf1559bf656004983b34e0b1f8df99eb0a6fa6b894f489ff8bb65f075"
+      "version": "0.1.1",
+      "sha256": "0da6ea2a3109fdc2a024fb8eb336d88c9736561131fc0fdc5c835119d845274c"
     },
     "CHANGELOG.md": {
-      "version": "0.1.0",
-      "sha256": "e993dc924733a1d9e7d4c45638f62973f8f2fb7b4113ca27b12596831ec8d5e2"
+      "version": "0.1.1",
+      "sha256": "8200c16603e4b160b06983d9018d310c11912a370a1b18e0ccaee48a27b1314e"
     },
     "CONTROL-FUTURE.md": {
       "version": "0.1.0",
@@ -34,17 +34,21 @@
       "version": "0.1.0",
       "sha256": "7de58f99a272bb5d7a4cbcfedb05278710be1836f9bfc4142861bccf2d5915fc"
     },
+    "MIGRATION.md": {
+      "version": "0.1.1",
+      "sha256": "3327ba23167da198d2a21d3ad796a95bdc34a54cf9fbad4d448bc6e873343b5b"
+    },
     "NOTICE": {
       "version": "0.1.0",
       "sha256": "b655cc4711dc5984ea261ce8f4ed82c2358a8407145166828e76354254e24d75"
     },
     "README.md": {
-      "version": "0.1.0",
-      "sha256": "334faa61f6257ccd816eb1d6cc44946fde4b38a9eeded4927dfd3be440f24ccf"
+      "version": "0.1.1",
+      "sha256": "24d17fabdb9d768ca7d4f8bf209c990216a12957ee81ef1f44b8c35f0e791c91"
     },
     "SETTINGS.md": {
-      "version": "0.1.0",
-      "sha256": "a633c5667380cec2e820d7f160c244d41ec1b545275a3844dda45298be2b0489"
+      "version": "0.1.1",
+      "sha256": "c75f2e89087510caf854c2da06fe5953818d8a4cae34f0cc3b4e445f35de3cdf"
     },
     "TELEMETRY.md": {
       "version": "0.1.0",
@@ -75,8 +79,8 @@
       "sha256": "2ac12aaf412f73e2d0f03cd36955ec0376a71ec6cfd9f89493ee31b288b2850d"
     },
     "components/gaszu_rs485_reader/reader.h": {
-      "version": "0.1.0",
-      "sha256": "bd8b5b3cbc4555a1bef86e8979e4568f456dd4d57101f5d7afb4a58af72b91c5"
+      "version": "0.1.1",
+      "sha256": "d115717768f12d1a500ef72334ff06e8089d7f4595cc75d74d95cad9d058bc26"
     },
     "components/gaszu_rs485_reader/wire_decoder.h": {
       "version": "0.1.0",
@@ -119,8 +123,8 @@
       "sha256": "1d39f8763e3549ca282df291ba64913071cbea2479cefcb872b4fc1402b2c18e"
     },
     "examples/waveshare-native.yaml": {
-      "version": "0.1.0",
-      "sha256": "dedee90e1888bb026b1ca946192a9127d99a23c267752c183d14c83eba8ea6e5"
+      "version": "0.1.1",
+      "sha256": "d5b5b4b346e35d2859d7e38487714ad762bfce618aedc550953af97e69bb4e9d"
     },
     "gaszu-rs485-mqtt-bridge.yaml": {
       "version": "0.1.0",
@@ -155,8 +159,8 @@
       "sha256": "177ae65acd361a6f0f074fa961ad0c839712d7ab894e20fc02b487a5eb3ff741"
     },
     "tests/reader.cpp": {
-      "version": "0.1.0",
-      "sha256": "9650b962b060f141b7f1a62829ab3f24ccafb159c0a7917c23e8d348f9c5289a"
+      "version": "0.1.1",
+      "sha256": "79e4566d2c568fb8de65461004e95de8fd6930608ee9f20159f1ae28e13f259b"
     },
     "tests/test_passive_scope.py": {
       "version": "0.1.0",
