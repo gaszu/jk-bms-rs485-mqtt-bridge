@@ -10,7 +10,7 @@ esphome:
   friendly_name: GASZU RS485 MQTT Bridge
   project:
     name: gaszu.jk-bms-rs485-mqtt-bridge
-    version: 0.1.1
+    version: 0.1.2
   on_boot:
     priority: 700
     then:
@@ -78,6 +78,7 @@ gaszu_rs485_reader:
   # Candidate only after independent profile approval; default stays disabled.
   charge_stage_profile: disabled
   bridge_id: ${bridge_id}
+  entity_id_prefix: jkbms   # HA entity names only; discovery identity stays namespaced
   discovery_prefix: ${discovery_prefix}
   freshness_ms: ${freshness_ms}
   setup_freshness_ms: 60000

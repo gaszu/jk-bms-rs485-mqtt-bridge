@@ -23,6 +23,8 @@ jobs:
           /tmp/gaszu-reader-test candidate
           python3 -B tests/test_passive_scope.py
           python3 -B tests/test_register_allowlist.py
+          python3 -B tests/test_entity_id_plan.py
+          python3 -B tests/test_ha_registry_rename.py
           python3 -B docs/register-catalog/test_catalog.py
       - uses: actions/setup-python@v5
         with:

@@ -38,6 +38,7 @@ namespace esphome::gaszu_rs485_reader {
 class Reader : public Component, public uart::UARTDevice {
  public:
   void set_bridge_id(std::string id){bridge_id_=std::move(id);}
+  void set_entity_id_prefix(std::string prefix){entity_id_prefix_=std::move(prefix);}
   void set_discovery_prefix(std::string prefix){discovery_=std::move(prefix);}
   void set_freshness_ms(uint32_t ms){freshness_ms_=ms; freshness_=gaszu_wire::Freshness(ms);}
   void set_setup_freshness_ms(uint32_t ms){setup_freshness_ms_=ms;}
@@ -95,6 +96,9 @@ class Reader : public Component, public uart::UARTDevice {
   std::string bridge() const{return "jkbms_bridge/"+bridge_id_;}
   std::string base(uint8_t a) const{return bridge()+"/BMS_"+std::to_string(a);}
   std::string device(uint8_t a) const{return "jkbms_"+bridge_id_+"_bms_"+std::to_string(a);}
+  // Discovery identity remains bridge-namespaced; only the initial HA object
+  // ID suggestion is shortened. The registry owns existing entity IDs.
+  std::string entity_object(uint8_t a) const{return entity_id_prefix_+"_bms_"+std::to_string(a);}
   static std::string lowercase(std::string s){for(char &c:s)if(c>='A'&&c<='Z')c=char(c+('a'-'A'));return s;}
   bool send(const std::string &topic,const std::string &value,bool retain) {
     auto *c=mqtt::global_mqtt_client;
@@ -102,11 +106,12 @@ class Reader : public Component, public uart::UARTDevice {
   }
   bool discover(uint8_t address,unsigned index){
     const auto f=gaszu_wire::meta(index);const auto b=base(address),d=device(address);
-    const auto id=d+(f.diagnostic?"_diag_":"_")+lowercase(f.key);
+    const std::string suffix=(f.diagnostic?"_diag_":"_")+lowercase(f.key);
+    const auto id=d+suffix,object=entity_object(address)+suffix;
     const std::string domain=f.binary?"binary_sensor":"sensor";
     const std::string state=b+(f.diagnostic?"/diagnostics/":"/")+f.key;
     const std::string label=index==63?"Stan komunikacji BMS":index==64?"Ostatnia poprawna DATA":index==65?"Wiek DATA":f.key;
-    std::string json="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+id+"\",\"default_entity_id\":\""+domain+"."+id+"\",\"state_topic\":\""+state+"\"";
+    std::string json="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+object+"\",\"default_entity_id\":\""+domain+"."+object+"\",\"state_topic\":\""+state+"\"";
     if(f.binary)json+=",\"payload_on\":\"1\",\"payload_off\":\"0\"";
     if(!f.unit.empty())json+=",\"unit_of_measurement\":\""+f.unit+"\"";
     if(!f.cls.empty())json+=",\"device_class\":\""+f.cls+"\"";
@@ -115,7 +120,7 @@ class Reader : public Component, public uart::UARTDevice {
     json+=",\"availability_mode\":\"all\",\"availability\":[{\"topic\":\""+bridge()+"/availability\"},{\"topic\":\""+b+(f.diagnostic?"/diagnostics/seen":"/availability")+"\"}";
     if(f.unsupported&&!stage_candidate_)json+=",{\"topic\":\""+b+"/unsupported\"}";
     if(index==64)json+=",{\"topic\":\""+b+"/diagnostics/time_valid\"}";
-    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.1\"}}";
+    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.2\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",json,true);
   }
   // Additional fields have their own diagnostic entity IDs and per-field
@@ -132,9 +137,10 @@ class Reader : public Component, public uart::UARTDevice {
       key=keys[diagnostic];label=labels[diagnostic];if(diagnostic==2)unit="s";
     }
     const std::string group=setting?"settings":"data",domain=binary?"binary_sensor":"sensor";
-    const auto id=d+(setting?"_setting_":"_data_")+(diag?"diag_":"")+key;
+    const std::string suffix=std::string(setting?"_setting_":"_data_")+(diag?"diag_":"")+key;
+    const auto id=d+suffix,object=entity_object(a)+suffix;
     const auto topic=b+"/"+group+"/"+(diag?"diagnostics/":"")+key;
-    std::string j="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+id+"\",\"default_entity_id\":\""+domain+"."+id+"\",\"state_topic\":\""+topic+"\",\"entity_category\":\"diagnostic\"";
+    std::string j="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+object+"\",\"default_entity_id\":\""+domain+"."+object+"\",\"state_topic\":\""+topic+"\",\"entity_category\":\"diagnostic\"";
     if(binary)j+=",\"payload_on\":\"1\",\"payload_off\":\"0\"";
     if(!unit.empty())j+=",\"unit_of_measurement\":\""+unit+"\"";
     if(diag&&diagnostic==1)j+=",\"device_class\":\"timestamp\"";
@@ -143,7 +149,7 @@ class Reader : public Component, public uart::UARTDevice {
     if(!diag)j+=",{\"topic\":\""+topic+"/availability\"}";
     if(diag&&diagnostic>0)j+=",{\"topic\":\""+b+"/settings/seen\"}";
     if(diag&&diagnostic==1)j+=",{\"topic\":\""+b+"/settings/time_valid\"}";
-    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.1\"}}";
+    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.2\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",j,true);
   }
   std::string utc_timestamp(){
@@ -244,7 +250,7 @@ class Reader : public Component, public uart::UARTDevice {
     if(!p.online){if(!send(b+"/availability","online",true))return;p.online=true;}
     if(p.cycle_generation!=p.generation){p.next_field=0;p.cycle_generation=p.generation;}else p.pending=false;
   }
-  std::string bridge_id_,discovery_;
+  std::string bridge_id_,discovery_,entity_id_prefix_="jkbms";
   uint32_t freshness_ms_=30000,setup_freshness_ms_=60000,last_byte_ms_=0,last_loop_=0;
   uint64_t uptime_ms_=0;
   gaszu_wire::Freshness freshness_;

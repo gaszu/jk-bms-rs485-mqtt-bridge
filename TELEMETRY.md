@@ -1,6 +1,6 @@
 # Exact historical 66-entity contract and independent evidence
 
-For 0.1.0 additional fields see [SETTINGS.md](SETTINGS.md). The original 66 identities remain unchanged.
+In 0.1.2 HA default entity suggestions are `jkbms_bms_<address>_<field>`; device/unique IDs and MQTT topics retain the original bridge namespace. For 0.1.0 additional fields see [SETTINGS.md](SETTINGS.md). The original 66 identities remain unchanged.
 
 ## Supported profile and limits
 

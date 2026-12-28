@@ -10,3 +10,7 @@ build-only.yaml
 *.log
 
 examples/reject-flow.yaml
+
+*.local.json
+
+*.local.jsonl

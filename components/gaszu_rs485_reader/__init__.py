@@ -17,9 +17,16 @@ def topic_id(value):
         raise cv.Invalid("Use 1–48 letters, digits, hyphens or underscores")
     return value
 
+def entity_id_prefix(value):
+    value = cv.string_strict(value)
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9_]{0,30}[a-z0-9])?", value):
+        raise cv.Invalid("HA entity prefix: 1–32 lowercase alphanumeric/underscore, no leading/trailing underscore")
+    return value
+
 CONFIG_SCHEMA = cv.Schema({
     cv.GenerateID(): cv.declare_id(Reader),
     cv.Required("bridge_id"): topic_id,
+    cv.Optional("entity_id_prefix", default="jkbms"): entity_id_prefix,
     cv.Required("time_id"): cv.use_id(time.RealTimeClock),
     cv.Optional("charge_stage_profile", default="disabled"): cv.one_of("disabled", "jk02_32s_candidate", lower=True),
     cv.Optional("discovery_prefix", default="homeassistant"): topic_id,
@@ -49,6 +56,7 @@ async def to_code(config):
     await cg.register_component(var, config)
     await uart.register_uart_device(var, config)
     cg.add(var.set_bridge_id(config["bridge_id"]))
+    cg.add(var.set_entity_id_prefix(config["entity_id_prefix"]))
     cg.add(var.set_discovery_prefix(config["discovery_prefix"]))
     cg.add(var.set_freshness_ms(config["freshness_ms"]))
     cg.add(var.set_setup_freshness_ms(config["setup_freshness_ms"]))

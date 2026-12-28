@@ -1,6 +1,6 @@
-# Passively observed settings and diagnostics — 0.1.1
+# Passively observed settings and diagnostics — 0.1.2
 
-0.1.1 changes display names only; 0.1.0 settings and DATA semantics remain unchanged.
+0.1.2 shortens default entity suggestions; unique IDs and topics stay unchanged. 0.1.1 changes display names only; 0.1.0 settings and DATA semantics remain unchanged.
 
 The new extension preserves all existing 66 per-BMS MQTT identities. It adds
 **63 read-only SETUP fields, 70 additional DATA diagnostics and three SETUP
@@ -109,6 +109,6 @@ when stale. Clock invalid is explicitly unavailable, not a fake date.
 The publisher processes at most four pack service steps per loop in round-robin,
 with one latest DATA and one latest SETUP snapshot per address, no unbounded
 message queue or data log. Test configuration largest discovery topic+payload
-997 bytes in 0.1.1 (1015 in 0.1.0); native ESPHome 2026.12.2 ESP32 MQTT backend uses [4096-byte buffer](https://github.com/esphome/esphome/blob/2026.12.2/esphome/components/mqtt/mqtt_backend_esp32.h).
+961 bytes in 0.1.2 (997 in 0.1.1, 1015 in 0.1.0); native ESPHome 2026.12.2 ESP32 MQTT backend uses [4096-byte buffer](https://github.com/esphome/esphome/blob/2026.12.2/esphome/components/mqtt/mqtt_backend_esp32.h).
 Actual broker throughput and runtime heap on device must still be measured.
 No physical installation, active query, actual broker validation or OTA yet.

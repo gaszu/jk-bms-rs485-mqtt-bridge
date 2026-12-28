@@ -1,4 +1,4 @@
-# GASZU direct firmware experiment — 0.1.1
+# GASZU direct firmware experiment — 0.1.2
 
 - This is public test source, an offline prototype, not a release or installation candidate. No
   live changes, OTA, BMS commands, or second master without explicit user
@@ -52,3 +52,9 @@
   display name; preserve namespaced device identifiers and unique IDs.
   Namespace migration requires verified exclusivity and acceptance; no global
   purge or automatic device deletion.
+
+- Entity suggestions default `jkbms_bms_<address>_<field>`, optional validated
+  `entity_id_prefix`. Technical bridge ID and all unique IDs/device
+  identifiers/discovery topics are never shortened. Existing registry IDs only
+  via reviewed collision-free rename, not deletion or auto-recreation. Private
+  registry exports and plans (`*.local.json`) never enter source.

@@ -1,22 +1,22 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "status": "public-test-source-not-production-released",
   "files": {
     ".github/workflows/ci.yml": {
-      "version": "0.1.0",
-      "sha256": "e71a35ea389c34fd4d476f436ea86813bf84ead2d0f8b85d533d103900ba01b4"
+      "version": "0.1.2",
+      "sha256": "c2518366a37be5e0cdeff0c7e65a2d8df8d58b42510ab5e59a28546eebb5e7c3"
     },
     ".gitignore": {
-      "version": "0.1.0",
-      "sha256": "2f533e9e670dd55c07510cedb30c0ccb9a522bc7eb70852e3279a588adacc7c8"
+      "version": "0.1.2",
+      "sha256": "4ed801839a5dc306917a8b7f25362b0eea320eba2d567cc1912f3126ed43db51"
     },
     "AGENTS.md": {
-      "version": "0.1.1",
-      "sha256": "0da6ea2a3109fdc2a024fb8eb336d88c9736561131fc0fdc5c835119d845274c"
+      "version": "0.1.2",
+      "sha256": "6e44b08e66796c225cdfcb472c9465e53df94edc50ff8d97442aaa11643aba0d"
     },
     "CHANGELOG.md": {
-      "version": "0.1.1",
-      "sha256": "8200c16603e4b160b06983d9018d310c11912a370a1b18e0ccaee48a27b1314e"
+      "version": "0.1.2",
+      "sha256": "eda9a0a77384e86724c3a51119c991e6b1b6e6906ba86b463eab6aff36cb8cba"
     },
     "CONTROL-FUTURE.md": {
       "version": "0.1.0",
@@ -35,24 +35,24 @@
       "sha256": "7de58f99a272bb5d7a4cbcfedb05278710be1836f9bfc4142861bccf2d5915fc"
     },
     "MIGRATION.md": {
-      "version": "0.1.1",
-      "sha256": "3327ba23167da198d2a21d3ad796a95bdc34a54cf9fbad4d448bc6e873343b5b"
+      "version": "0.1.2",
+      "sha256": "c85016eba9ce788185faef62019802a7aa5e8b6fd984d55234dba753e7bc0eec"
     },
     "NOTICE": {
       "version": "0.1.0",
       "sha256": "b655cc4711dc5984ea261ce8f4ed82c2358a8407145166828e76354254e24d75"
     },
     "README.md": {
-      "version": "0.1.1",
-      "sha256": "24d17fabdb9d768ca7d4f8bf209c990216a12957ee81ef1f44b8c35f0e791c91"
+      "version": "0.1.2",
+      "sha256": "45f9aad17827f9b4e91b67fad0e19e7f2590561379ba7f95a715c8ce39cb9c23"
     },
     "SETTINGS.md": {
-      "version": "0.1.1",
-      "sha256": "c75f2e89087510caf854c2da06fe5953818d8a4cae34f0cc3b4e445f35de3cdf"
+      "version": "0.1.2",
+      "sha256": "12bad4f5a29169b68394832e53b16b784fc674fd4b921afd39408d049d83f094"
     },
     "TELEMETRY.md": {
-      "version": "0.1.0",
-      "sha256": "ffdc95dc16032294a7011c3cb7cb4156d11ed52200610e77c4c616c1887b01bd"
+      "version": "0.1.2",
+      "sha256": "a52de65c9a4b1ba6eb2765009c1860efa8e42c981cd8175d555ad2b79de1bfe4"
     },
     "assets/branding/gaszu-logo.png": {
       "version": "0.0.2",
@@ -63,8 +63,8 @@
       "sha256": "a7c1d000036cb26e21572c5a7808e05659916b3d6f637021ad19d974a82ff0d5"
     },
     "components/gaszu_rs485_reader/__init__.py": {
-      "version": "0.1.0",
-      "sha256": "3be9304daef2d57f0ff8c88e95353dba0fa2966f9e4ad995b247248630144853"
+      "version": "0.1.2",
+      "sha256": "24fb86d6e77dbd34c5ea173398bafe3da1f2454d3d713a9379872289125999db"
     },
     "components/gaszu_rs485_reader/extra_fields.h": {
       "version": "0.1.0",
@@ -79,8 +79,8 @@
       "sha256": "2ac12aaf412f73e2d0f03cd36955ec0376a71ec6cfd9f89493ee31b288b2850d"
     },
     "components/gaszu_rs485_reader/reader.h": {
-      "version": "0.1.1",
-      "sha256": "d115717768f12d1a500ef72334ff06e8089d7f4595cc75d74d95cad9d058bc26"
+      "version": "0.1.2",
+      "sha256": "b4a955537d1ffb8644e5abefb4ec781313e4a4d87a2ef756dda72820bc9872f2"
     },
     "components/gaszu_rs485_reader/wire_decoder.h": {
       "version": "0.1.0",
@@ -123,8 +123,8 @@
       "sha256": "1d39f8763e3549ca282df291ba64913071cbea2479cefcb872b4fc1402b2c18e"
     },
     "examples/waveshare-native.yaml": {
-      "version": "0.1.1",
-      "sha256": "d5b5b4b346e35d2859d7e38487714ad762bfce618aedc550953af97e69bb4e9d"
+      "version": "0.1.2",
+      "sha256": "5db007b216c660ebfa11388ada411dfaa3f126c65ce3dad0d3e16ba2c88efb46"
     },
     "gaszu-rs485-mqtt-bridge.yaml": {
       "version": "0.1.1",
@@ -159,8 +159,16 @@
       "sha256": "177ae65acd361a6f0f074fa961ad0c839712d7ab894e20fc02b487a5eb3ff741"
     },
     "tests/reader.cpp": {
-      "version": "0.1.1",
-      "sha256": "79e4566d2c568fb8de65461004e95de8fd6930608ee9f20159f1ae28e13f259b"
+      "version": "0.1.2",
+      "sha256": "32df7863a67ae0c928b1a2d639a1821f637d0beb8e5bf057247c44fac26daafb"
+    },
+    "tests/test_entity_id_plan.py": {
+      "version": "0.1.2",
+      "sha256": "7ab6b984ce5d0f8e757236fb95f10f55f55fd3856ebe6051064f7b6aa7e9af9f"
+    },
+    "tests/test_ha_registry_rename.py": {
+      "version": "0.1.2",
+      "sha256": "18de6064ee348307e34264b6f7540305f5f42aa7f7602c53ef42de1480c1593e"
     },
     "tests/test_passive_scope.py": {
       "version": "0.1.1",
@@ -171,12 +179,20 @@
       "sha256": "af5904cb45e4d0d015b715ed36810a6e9fb9f9742ee478fa6eb84b0d8825571c"
     },
     "tests/verify_manifest.py": {
-      "version": "0.1.0",
-      "sha256": "6d5bd5a5a5147b5111bedd3f85f6f411461f780dd23a0e321a66950941a4a5fe"
+      "version": "0.1.2",
+      "sha256": "7c638e379c65a063a96b297bdd2e1595b9928e5b1beadfc22324c28ac3bc23e0"
     },
     "tests/wire.cpp": {
       "version": "0.1.0",
       "sha256": "f2744716a979dfd3e057ee685499774118df72debd9da9e3be73ecd2a0f83a17"
+    },
+    "tools/ha_registry_rename.py": {
+      "version": "0.1.2",
+      "sha256": "ce67b11f993687fa583f329bb4895ffff82ebb7c1f42e2afa72c3a7f0b60b3ae"
+    },
+    "tools/plan_entity_ids.py": {
+      "version": "0.1.2",
+      "sha256": "141ac7bb2cc409292f40a9bcea02a6a398123b79ea5fc7d00e7c1aaf2e6a197e"
     }
   }
 }

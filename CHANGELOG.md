@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 — public test source (offline development)
+
+- Short HA default entity ID suggestions `jkbms_bms_<address>_<field>` for 808 definitions; optional multi-bus prefix.
+- All MQTT unique IDs, device identifiers, topics and decoding/guard behavior preserved.
+- Offline migration planner plus guarded explicit-apply, readback-verified HA registry rename; no deployment.
+
 ## 0.1.1 — public test source (offline development)
 
 - Device display names: `JK-BMS <address>`, without a namespace suffix.
