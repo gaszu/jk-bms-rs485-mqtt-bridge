@@ -1,0 +1,36 @@
+{
+  "schema": "jk-empirical-evidence-1",
+  "status": "external observations; not verified on target BMS; no commands",
+  "observations": [
+    {
+      "source": "https://github.com/thebitrock/jkbms/blob/main/docs/charging-and-soc.md#25-how-to-read-the-stage",
+      "model": "JK-PB2A16S20P",
+      "firmware": "19.30",
+      "fields": [
+        {"address":"0x1310","field":"charge stage elapsed time","length":2,"type":"UINT16","order":"BE in Modbus; LE in BLE","unit":"s","ble_frame_type":"0x02","ble_byte_indices":[278,279],"observed_max_by_author":65530},
+        {"address":"0x1312","field":"charge stage","length":2,"field_bytes":1,"byte_position":"high byte","values":{"0":"Bulk","1":"Absorption","2":"Float"},"ble_frame_type":"0x02","ble_byte_indices":[280]}
+      ],
+      "official_map_V1_1":false,
+      "our_passive_transport_verified":false
+    },
+    {
+      "source":"https://github.com/fancyui/Gobel-Battery-HA-Integration/blob/main/JK-BMS-55AA-Protocol_EN.md",
+      "model":"JK-PB1A16S10P",
+      "firmware":"V19, patch unspecified",
+      "frame_groups":[
+        {"group":"DATA","reported_candidates":["cell voltage","cell presence","cell wire resistance","pack voltage/current/power","temperature","alarms","balancing","state of charge","capacity","runtime"]},
+        {"group":"SETUP","reported_candidates":["voltage thresholds","current and protection delays","temperature thresholds","charge/discharge/balance flags","wire compensation","other configuration"]}
+      ],
+      "notes":"Community observational report, not manufacturer protocol. Inconsistent example labels and tail lengths. No universal offset rule imported.",
+      "our_passive_transport_verified":false
+    },
+    {
+      "source":"https://github.com/Sleeper85/esphome-yambms/blob/main/documents/README/BMS_JK-PB.md#mode-1-vs-mode-2",
+      "notes":"Author distinguishes passive sniffing vs master collection. Device-info type 03 may not be broadcast. Do not copy active pseudo-master fallback into our passive mode."
+    },
+    {
+      "source":"https://github.com/syssi/esphome-jk-bms/blob/main/docs/protocol-design-ble.md",
+      "notes":"Independent BLE reverse-engineering source. Separate protocol, no direct conversion to RS485 passive addresses asserted."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+secrets.yaml
+*.pcap
+*.bin
+*capture*.json
+.esphome/
+__pycache__/
+examples/candidate-test.yaml
+examples/reject-tx.yaml
+build-only.yaml
+*.log

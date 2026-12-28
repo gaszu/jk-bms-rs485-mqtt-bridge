@@ -1,2 +1,122 @@
-# jk-bms-rs485-mqtt-bridge
-Mostek RS485-WIFI do MQTT w HA
+# GASZU RS485 MQTT Bridge — firmware experiment 0.0.2
+
+![GASZU Royal emblem](assets/branding/gaszu-logo.png)
+
+**Public test source 0.0.2, not a production release or installed replacement.** The Waveshare
+ESP32-S3-RS485-CAN device receives the existing JK-BMS traffic, validates complete
+transactions, decodes manufacturer register-page fields, and publishes native
+MQTT Discovery. YamBMS remains the only master on RS485-2. No HA add-on decoder,
+Node-RED or separate native configuration integration is needed in the proposed
+architecture. The old working production add-on remains until verified migration.
+
+```
+YamBMS (master) <====== RS485-2 ======> JK-BMS addresses 1..15
+                             |
+                       isolated RX only
+                             v
+                   Waveshare ESP32-S3-RS485-CAN
+                   UART -> validate -> decoder
+                   -> MQTT publisher -> broker -> Home Assistant
+```
+
+## What the experiment implements
+
+- **66 compatible MQTT Discovery identities per observed BMS: 61 sensors and
+  five binary sensors.** Four addresses produce 264 definitions. The current
+  implementation supports 64 meaningful states (61 telemetry plus three
+  diagnostics) per address, subject to valid data, configuration and clock.
+  Two fields (`charge_status`, `charge_status_time`) lack a manufacturer
+  definition for this proprietary DATA profile. The default profile leaves
+  them explicitly unavailable; separate **experimental opt-in**
+  `jk02_32s_candidate` publishes the independently corroborated candidate
+  bytes. Four simulated modules emit 264 actual topics in candidate mode;
+  FW15 changes to stages 1/2 are not verified. Never claim 264 fully verified values. Previous experiment
+  provided only 22 fields.
+- Isolated bench namespace (`gaszu-esp32-bench`), existing scalar topic and ID
+  contract, per-address discovery/freshness, non-retained measurements, retained
+  availability, native LWT. Bounded queue of one latest observation per address;
+  round-robin publication, no unbounded retry queue. Setup validity separate from
+  DATA freshness. Timestamp only from synchronized UTC clock; age monotonic.
+- Independent protocol research found structural alignment of the DATA and SETUP
+  payload profiles with manufacturer register pages 0x1200 and 0x1000. The
+  mapping is not a guarantee of firmware-wide compatibility. No private
+  observations or captures are published; only synthetic tests are distributed.
+- **Read-only**: no TX, command topics, write registers, active polling, reset or
+  control. See [future optional control and full settings discovery](CONTROL-FUTURE.md).
+
+Full tested contract and limitations: [TELEMETRY.md](TELEMETRY.md).
+
+## Hardware and setup
+
+Clone this repository and use `examples/waveshare-native.yaml` with its local
+component `components/` (no third-party external-component source). The
+ESPHome receiver GPIO18 RX, GPIO21 forced LOW by boot 700, 115200 baud 8N1 with
+4096-byte RX buffer. No TX or automatic direction control. Supply and termination
+must follow manufacturer documentation. Bench-verify reset/boot/OTA direction
+before connecting; software cannot guarantee transceiver state through reset.
+Node `gaszu-rs485-mqtt-bridge`, friendly name **GASZU RS485 MQTT Bridge**. Original
+working sniffer remains rollback, renaming can change mDNS/native API pairing.
+Do not run two devices with same IP or MQTT publisher identity. The sample is
+for a trusted isolated network; configure own broker credentials and NTP server
+via ESPHome `secrets.yaml` (never commit it). Configure TLS appropriately where
+required. Do not copy the bench ID to an existing production publisher.
+
+## Migration (not performed)
+
+1. Verify complete field semantics—including status/time and physical probe
+   numbering—with synchronized primary documentation/independent observations.
+   No raw captures in Git. Preserve the old working firmware and configuration.
+2. Validate target config, compile, bench-test power/reset and runtime load,
+   check MQTT and availability; verify YamBMS is undisturbed. First trial in a
+   **separate namespace**, do not publish fake or stale values. No OTA until approved.
+3. Only after acceptance, agree the precise existing identity/history transition.
+   Same scalar keys and unique IDs can assist migration, but no guarantee for
+   every dashboard/Recorder history; no global MQTT or Recorder purge. Verify
+   references and stop the former publisher before reusing its identity.
+4. Retire the existing add-on/native configuration companion only after the new
+   complete architecture is proven. Preserve the historical repository, tag and
+   licensing; later mark maintenance/end with pointer. No EOL yet.
+
+## Offline validation
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -I components/gaszu_rs485_reader tests/wire.cpp -o /tmp/gaszu-wire-test
+/tmp/gaszu-wire-test
+g++ -std=c++17 -Wall -Wextra -Werror -I components/gaszu_rs485_reader tests/freshness.cpp -o /tmp/gaszu-freshness-test
+/tmp/gaszu-freshness-test
+g++ -std=c++17 -Wall -Wextra -Werror -I tests/mock -I components/gaszu_rs485_reader tests/reader.cpp -o /tmp/gaszu-reader-test
+/tmp/gaszu-reader-test
+/tmp/gaszu-reader-test candidate
+python3 -B tests/test_passive_scope.py
+```
+
+Private capture replay is supported as a local argument to `gaszu-wire-test`;
+add `candidate` as second argument to explicitly test that experimental profile.
+No capture, actual measurements, credentials, or firmware images are distributed.
+The host synthetic MQTT/UART/RTC test verifies 264 discovery definitions; 256
+meaningful scalar topics in default mode (8 explicitly unavailable), and 264
+in candidate opt-in mode when valid SETUP and UTC are available. Tests cover
+reconnect/independent expiry/clock failure,
+field validity and no control. Static tests ensure future control comments stay
+inert. Actual ESPHome 2026.12.2 config validation passed, plus negative TX guard;
+actual target compilation was performed locally with placeholder secrets. Bench
+execution, network interoperability, full live acceptance and missing field proof
+remain required. No installation or release performed.
+
+## Provenance
+
+Manufacturer primary sources are listed in [TELEMETRY.md](TELEMETRY.md).
+The independent [official register catalog](docs/register-catalog/README.md)
+contains 618 field records across two protocol versions, with source hashes
+and tests. It is documentation only, not a runtime decoder or write API.
+The receiver/adapter were written independently using independent protocol observations,
+manufacturer register facts and existing MQTT *interface contract*. The author
+has previously seen earlier reference work, so no clean-room claim. MIT-marked
+original adapter files use `LICENSE-MIT.txt`; wire/profile evidence is pending
+licensing review. No blanket MIT grant over inherited code, no code copied or
+translated from the old parser. Actual primary docs and private captures are not
+redistributed. Prior PolyForm runtime/source/license/history remain unchanged.
+
+ESPHome 2026.12.2 / ESP-IDF 6.1.1 target compilation passed locally with
+placeholder credentials. Actual runtime heap/load and physical RS485 behavior
+remain untested. No OTA, firmware image or production release.

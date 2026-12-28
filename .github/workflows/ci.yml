@@ -1,0 +1,49 @@
+name: Validate GASZU direct RS485 firmware (offline)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifest integrity
+        run: python3 -B tests/verify_manifest.py
+      - name: Host regressions only, no live devices or brokers
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -I components/gaszu_rs485_reader tests/wire.cpp -o /tmp/gaszu-wire-test
+          /tmp/gaszu-wire-test
+          g++ -std=c++17 -Wall -Wextra -Werror -I components/gaszu_rs485_reader tests/freshness.cpp -o /tmp/gaszu-freshness-test
+          /tmp/gaszu-freshness-test
+          g++ -std=c++17 -Wall -Wextra -Werror -I tests/mock -I components/gaszu_rs485_reader tests/reader.cpp -o /tmp/gaszu-reader-test
+          /tmp/gaszu-reader-test
+          /tmp/gaszu-reader-test candidate
+          python3 -B tests/test_passive_scope.py
+          python3 -B -m unittest discover -s docs/register-catalog -p test_catalog.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate pinned ESPHome configuration and reject TX
+        run: |
+          pip install -r requirements.txt
+          cat > examples/secrets.yaml <<'EOF'
+          wifi_ssid: bench-placeholder
+          wifi_password: bench-placeholder
+          mqtt_broker: 127.0.0.1
+          mqtt_port: 1883
+          mqtt_user: bench-placeholder
+          mqtt_password: bench-placeholder
+          ntp_server: 127.0.0.1
+          EOF
+          esphome config examples/waveshare-native.yaml
+          sed 's/charge_stage_profile: disabled/charge_stage_profile: jk02_32s_candidate/' examples/waveshare-native.yaml > examples/candidate-test.yaml
+          esphome config examples/candidate-test.yaml
+          sed '/rx_pin: GPIO18/a\  tx_pin: GPIO17' examples/waveshare-native.yaml > examples/reject-tx.yaml
+          if esphome config examples/reject-tx.yaml > /tmp/tx-check.log 2>&1; then exit 1; fi
+          grep 'Passive sniffer forbids TX' /tmp/tx-check.log
+      - name: Full pinned target compilation on manual CI run (never upload)
+        if: github.event_name == 'workflow_dispatch'
+        run: esphome compile examples/candidate-test.yaml

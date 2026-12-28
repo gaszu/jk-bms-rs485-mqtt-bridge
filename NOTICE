@@ -1,0 +1,12 @@
+GASZU direct ESP32 firmware — development prototype only.
+LICENSE-MIT.txt applies to independently authored files marked SPDX MIT.
+The independently investigated wire profile and synthetic protocol test are
+pending provenance review; this is not a blanket MIT release. No upstream
+implementation was copied or translated. The author previously saw the
+reference implementation; this is not a clean-room authorship claim.
+Public manufacturer documents are referenced for technical facts, not copied.
+The prior GASZU HA bridge and its separate upstream PolyForm licensing remain
+unchanged. No private captures or actual source data are distributed here.
+Independent register catalog: factual manufacturer register references, source
+links/digests and original annotations/tests, no copied PDF or upstream code.
+Public test-source publication does not grant a blanket license.
