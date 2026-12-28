@@ -23,10 +23,11 @@ class PassiveScope(unittest.TestCase):
         self.assertIn('pin: GPIO21', active)
         if path == 'gaszu-rs485-mqtt-bridge.yaml':
             self.assertIn('url: https://github.com/gaszu/jk-bms-rs485-mqtt-bridge', active)
-            self.assertIn('ref: 321dca6246570edb44c3d6fb92cafaf448373f06', active)
+            self.assertIn('ref: f0653a0e27cdf94d9383984bc0ea234ad28d5cc3', active)
             self.assertIn('path: components', active)
             self.assertIn('refresh: never', active)
             self.assertIn('charge_stage_profile: disabled', active)
+            self.assertIn('entity_id_prefix: jkbms', active)
             self.assertNotRegex(active, r'(?m)^\s*(static_ip|use_address|gateway|subnet)\s*:')
 if __name__ == '__main__':
     unittest.main()

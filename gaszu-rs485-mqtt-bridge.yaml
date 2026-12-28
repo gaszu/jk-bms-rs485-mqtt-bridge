@@ -1,4 +1,4 @@
-# Public standalone test configuration 0.1.1. Project's own pinned component.
+# Public standalone test configuration 0.1.2. Project's own pinned component.
 # No live installation or OTA is authorized by this example.
 # Replace secrets in your local ESPHome secrets.yaml; never publish them.
 substitutions:
@@ -11,7 +11,7 @@ esphome:
   friendly_name: GASZU RS485 MQTT Bridge
   project:
     name: gaszu.jk-bms-rs485-mqtt-bridge
-    version: 0.1.1
+    version: 0.1.2
   on_boot:
     priority: 700
     then:
@@ -78,7 +78,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/gaszu/jk-bms-rs485-mqtt-bridge
-      ref: 321dca6246570edb44c3d6fb92cafaf448373f06
+      ref: f0653a0e27cdf94d9383984bc0ea234ad28d5cc3
       path: components
     refresh: never
     components: [gaszu_rs485_reader]
@@ -88,6 +88,7 @@ gaszu_rs485_reader:
   # Candidate only after independent profile approval; default stays disabled.
   charge_stage_profile: disabled
   bridge_id: ${bridge_id}
+  entity_id_prefix: jkbms  # HA entity names only; discovery identity stays namespaced
   discovery_prefix: ${discovery_prefix}
   freshness_ms: ${freshness_ms}
   setup_freshness_ms: 60000
