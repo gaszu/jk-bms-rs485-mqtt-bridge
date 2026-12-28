@@ -1,4 +1,4 @@
-# Public standalone test configuration 0.1.2. Project's own pinned component.
+# Public standalone test configuration 0.1.3. Project's own pinned component.
 # No live installation or OTA is authorized by this example.
 # Replace secrets in your local ESPHome secrets.yaml; never publish them.
 substitutions:
@@ -11,7 +11,7 @@ esphome:
   friendly_name: GASZU RS485 MQTT Bridge
   project:
     name: gaszu.jk-bms-rs485-mqtt-bridge
-    version: 0.1.2
+    version: 0.1.3
   on_boot:
     priority: 700
     then:

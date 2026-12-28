@@ -1,4 +1,4 @@
-# GASZU direct firmware experiment — 0.1.2
+# GASZU direct firmware experiment — 0.1.3
 
 - This is public test source, an offline prototype, not a release or installation candidate. No
   live changes, OTA, BMS commands, or second master without explicit user
@@ -58,3 +58,7 @@
   identifiers/discovery topics are never shortened. Existing registry IDs only
   via reviewed collision-free rename, not deletion or auto-recreation. Private
   registry exports and plans (`*.local.json`) never enter source.
+
+- English HA entity labels and English public entity ID suffixes only. Preserve legacy MQTT transport/unique IDs; publish precision matching actual decoded decimals, especially 3 decimals for cell voltage. Verify all 808 suggestions and existing registry compatibility.
+
+- Match Syssi field suffix and English label for verified equivalent measurement/register and unit. Different quantities (reported magnitude vs calculated signed power, rounded vs precise voltage, settings vs operating status) retain distinct English suffixes. Document the complete mapping and keep read-only MQTT transport IDs unchanged.

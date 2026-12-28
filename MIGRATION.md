@@ -1,10 +1,10 @@
 # Entity-ID migration (review only, no actions performed)
 
-## Exact naming contract 0.1.2
+## Exact naming contract 0.1.3
 
 Display device name remains `JK-BMS <address>`. New HA entity suggestions use
 **`jkbms_bms_<address>_<field>`**, e.g.
-`binary_sensor.jkbms_bms_1_balance_action`, for all 202 definitions per addressed
+`binary_sensor.jkbms_bms_1_balancing`, for all 202 definitions per addressed
 pack (808 for four). This applies to `object_id` and `default_entity_id` in MQTT
 Discovery payloads. The device identifier, `unique_id`, scalar state topic,
 availability and Discovery **topic** keep the technical bridge ID, unchanged.
@@ -13,6 +13,8 @@ cannot rename the existing HA entity registry ID when `unique_id` is present.
 [Official MQTT integration](https://www.home-assistant.io/integrations/mqtt/)
 and [MQTT sensor default_entity_id documentation](https://www.home-assistant.io/integrations/sensor.mqtt/)
 explain the distinction. Existing entity identity is retained by design.
+
+[Complete Syssi-compatible English mapping](SYSSI-NAMING.md). The migration permits an exact old namespaced ID or prior 0.1.2 short ID, never arbitrary IDs. Review the current Recorder and consumer references.
 
 Single-bus default is `entity_id_prefix: jkbms`. Multiple buses sharing BMS
 addresses can choose a distinct **entity prefix** (`jkbms_garage`, etc.) so new

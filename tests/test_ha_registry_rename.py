@@ -3,8 +3,8 @@ import contextlib,io,json,sys,tempfile,types,unittest
 from unittest.mock import patch
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from plan_entity_ids import firmware_contract
-from ha_registry_rename import CONTRACT,MigrationError,execute,exact_targets,load_json,HAWebSocket
+from plan_entity_ids import firmware_contract,english_names
+from ha_registry_rename import ENGLISH_NAMES,CONTRACT,MigrationError,execute,exact_targets,load_json,HAWebSocket
 BRIDGE='gaszu-esp32-bench'
 DEVICES={a:f'{a:032x}' for a in range(1,5)}
 def fixture():
@@ -24,7 +24,7 @@ class Rename(unittest.TestCase):
     def run_plan(self,apply=False,limit=None,ack=True,reserved=()):
         with contextlib.redirect_stdout(io.StringIO()):return execute(self.api,self.args(apply,limit,ack),DEVICES,reserved,sleep=lambda _:None)
     def test_exact_firmware_contract_and_dry_run(self):
-        self.assertEqual(CONTRACT,firmware_contract());self.assertEqual(self.run_plan(),0);self.assertEqual(self.api.calls,['list'])
+        self.assertEqual(CONTRACT,firmware_contract());self.assertEqual(ENGLISH_NAMES,english_names());self.assertEqual(self.run_plan(),0);self.assertEqual(self.api.calls,['list'])
         self.assertEqual(len(load_json(self.path)['body']['entries']),808);self.assertEqual(self.path.stat().st_mode&0o777,0o600)
     def test_pilot_and_resume(self):
         self.assertEqual(self.run_plan(),0);self.assertEqual(self.run_plan(True,1),0);self.assertEqual(self.run_plan(True,2),0)
@@ -32,7 +32,7 @@ class Rename(unittest.TestCase):
         self.assertEqual(self.run_plan(True),0);self.assertEqual(sum(isinstance(x,tuple) for x in self.api.calls),808)
         self.assertEqual(self.run_plan(True),0);self.assertEqual(sum(isinstance(x,tuple) for x in self.api.calls),808)
     def test_collision_and_wrong_device(self):
-        self.api.rows.append({'entity_id':'binary_sensor.jkbms_bms_1_balance_action','unique_id':'other','platform':'mqtt','id':'f'*32,'device_id':'e'*32})
+        self.api.rows.append({'entity_id':'binary_sensor.jkbms_bms_1_balancing','unique_id':'other','platform':'mqtt','id':'f'*32,'device_id':'e'*32})
         self.assertEqual(self.run_plan(),2);self.assertFalse(self.path.exists());self.assertEqual(self.api.calls,['list'])
         self.api=FakeHA();self.api.rows[0]['device_id']=DEVICES[2];self.assertEqual(self.run_plan(),2);self.assertFalse(self.path.exists())
     def test_uncertain_update_no_repeat(self):
@@ -48,6 +48,15 @@ class Rename(unittest.TestCase):
         doc=load_json(self.path);doc['body']['entries'][0]['new']='sensor.unrelated';self.path.write_text(json.dumps(doc))
         with self.assertRaises(MigrationError):self.run_plan(True,1)
         self.api=FakeHA();self.path.unlink();self.api.rows[0]['entity_id']='sensor.manually_renamed';self.assertEqual(self.run_plan(),2)
+    def test_prior_short_names(self):
+        for row in self.api.rows:
+            row['entity_id']=row['entity_id'].replace('jkbms_gaszu_esp32_bench_bms_','jkbms_bms_')
+        self.assertEqual(self.run_plan(),0)
+        plan=load_json(self.path)['body']['entries']
+        self.assertTrue(any(x['old']=='sensor.jkbms_bms_1_cell_1_volt' and x['new']=='sensor.jkbms_bms_1_cell_voltage_1' for x in plan))
+        self.assertEqual(self.run_plan(True,1),0)
+        self.assertEqual(self.run_plan(True),0)
+        self.assertEqual(self.run_plan(),0)
     def test_protocol_exact(self):
         class Socket:
             def __init__(self):self.ready=[{'type':'auth_required'},{'type':'auth_ok'},{'type':'result','id':1,'success':True,'result':[]}];self.out=[]

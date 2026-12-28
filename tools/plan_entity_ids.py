@@ -29,6 +29,10 @@ def firmware_contract():
     assert len(result)==202 and len(set(result))==202, '202-field contract changed'
     return sorted(result)
 
+def english_names():
+    text=(ROOT/'components/gaszu_rs485_reader/entity_presentation.h').read_text()
+    return dict(re.findall(r'\{"([^"]+)","([^"]+)","[^"]+"\}',text))
+
 def unwrap(data):
     if isinstance(data,list):return data
     for k in ('result','entities'):
@@ -38,7 +42,8 @@ def unwrap(data):
 def make_plan(entries,bridge_id,addresses,prefix='jkbms',reserved=()):
     if not re.fullmatch(PREFIX_RE,prefix):raise ValueError('Invalid HA entity prefix')
     if not addresses or any(not 1<=n<=15 for n in addresses) or len(set(addresses))!=len(addresses):raise ValueError('Addresses must be distinct 1–15')
-    expected={f'jkbms_{bridge_id}_bms_{a}_{suffix}':(f'{domain}.{prefix}_bms_{a}_{suffix}',domain) for a in addresses for suffix,domain in firmware_contract()}
+    names=english_names()
+    expected={f'jkbms_{bridge_id}_bms_{a}_{suffix}':(f'{domain}.{prefix}_bms_{a}_{names.get(suffix,suffix)}',domain) for a in addresses for suffix,domain in firmware_contract()}
     registry={x['entity_id']:x for x in entries if isinstance(x,dict) and isinstance(x.get('entity_id'),str)}
     if len(registry)!=sum(isinstance(x,dict) and isinstance(x.get('entity_id'),str) for x in entries):raise ValueError('Duplicate entity_id in registry input')
     candidates={}

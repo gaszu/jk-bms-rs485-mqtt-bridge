@@ -28,7 +28,8 @@ int main(int argc,char **){
     configs[m.topic]=m.payload;
     auto begin=m.topic.find("jkbms_gaszu-esp32-bench_bms_");assert(begin!=std::string::npos);
     auto end=m.topic.rfind("/config");auto unique=m.topic.substr(begin,end-begin);
-    auto shortened="jkbms_bms_"+unique.substr(std::string("jkbms_gaszu-esp32-bench_bms_").size());
+    auto tail=unique.substr(std::string("jkbms_gaszu-esp32-bench_bms_").size());
+    auto shortened="jkbms_bms_"+tail.substr(0,2)+gaszu_wire::english_slug(tail.substr(2));
     const std::string domain=m.topic.find("/binary_sensor/")!=std::string::npos?"binary_sensor":"sensor";
     assert(std::regex_match(shortened,std::regex("[a-z0-9_]+")));assert(object_ids.insert(domain+"."+shortened).second);
     assert(m.payload.find("\"unique_id\":\""+unique+"\"")!=std::string::npos);
@@ -52,7 +53,25 @@ int main(int argc,char **){
    for(auto &f:gaszu_wire::setup_fields)check(a,f.binary?"binary_sensor":"sensor",std::string("_setting_")+f.key,address(a)+"/settings/"+f.key);
    for(auto key:{"reason","last_setup_at","last_setup_age"})check(a,"sensor",std::string("_setting_diag_")+key,address(a)+"/settings/diagnostics/"+key);
  }
- assert(configs.at("homeassistant/binary_sensor/jkbms_gaszu-esp32-bench_bms_1_balance_action/config").find("\"default_entity_id\":\"binary_sensor.jkbms_bms_1_balance_action\"")!=std::string::npos);
+ assert(configs.at("homeassistant/binary_sensor/jkbms_gaszu-esp32-bench_bms_1_balance_action/config").find("\"default_entity_id\":\"binary_sensor.jkbms_bms_1_balancing\"")!=std::string::npos);
+ for(int a=1;a<=4;++a){
+   for(int i=1;i<=16;++i){
+     auto c=configs.at("homeassistant/sensor/jkbms_gaszu-esp32-bench_bms_"+std::to_string(a)+"_cell_"+std::to_string(i)+"_volt/config");
+     assert(c.find("\"suggested_display_precision\":3")!=std::string::npos);
+     assert(c.find("\"name\":\"Cell voltage "+std::to_string(i)+"\"")!=std::string::npos);
+   }
+   for(auto field:{"cell_voltage_min_value","cell_voltage_max_value","cell_voltage_delta","cell_voltage_average","data_pack_voltage_precise","data_reported_cell_average","data_reported_cell_delta"}){
+     auto c=configs.at("homeassistant/sensor/jkbms_gaszu-esp32-bench_bms_"+std::to_string(a)+"_"+field+"/config");
+     assert(c.find("\"suggested_display_precision\":3")!=std::string::npos);
+   }
+   for(const auto &n:gaszu_wire::english_names){
+     auto id="jkbms_gaszu-esp32-bench_bms_"+std::to_string(a)+"_"+n.legacy+"/config";
+     auto topic="homeassistant/sensor/"+id;
+     if(!configs.count(topic))topic="homeassistant/binary_sensor/"+id;
+     auto c=configs.at(topic);assert(c.find("\"name\":\""+std::string(n.label)+"\"")!=std::string::npos);
+     assert(c.find("\"object_id\":\"jkbms_bms_"+std::to_string(a)+"_"+n.slug+"\"")!=std::string::npos);
+   }
+ }
  std::cout << "MQTT discovery definitions " << cfg.size() << "; max topic+payload " << max_config_packet << " B\n";
  for(int a=1;a<=4;++a)for(unsigned i=0;i<gaszu_wire::field_count;++i){auto f=gaszu_wire::meta(i);auto key=f.key;for(char &c:key)if(c>='A'&&c<='Z')c=char(c+('a'-'A'));auto id="jkbms_gaszu-esp32-bench_bms_"+std::to_string(a)+(f.diagnostic?"_diag_":"_")+key;assert(cfg.count("homeassistant/"+std::string(f.binary?"binary_sensor":"sensor")+"/"+id+"/config"));}
  for(int a=1;a<=4;++a){
@@ -94,6 +113,6 @@ int main(int argc,char **){
  for(unsigned i=0;i<1000;++i){other.loop();++clock_ms;}
  unsigned other_count=0;for(auto&m:broker.messages)if(m.topic.find("/config")!=std::string::npos&&m.topic.find("jkbms_another-bridge_bms_1_")!=std::string::npos){assert(m.payload.find("\"name\":\"JK-BMS 1\"")!=std::string::npos);assert(m.payload.find("\"identifiers\":[\"jkbms_another-bridge_bms_1\"]")!=std::string::npos);
  auto start=m.topic.find("jkbms_another-bridge_bms_1_");auto suffix=m.topic.substr(start+std::string("jkbms_another-bridge_bms_1_").size());suffix.resize(suffix.size()-7);
- const auto short_id="jkbms_second_bms_1_"+suffix;assert(m.payload.find("\"object_id\":\""+short_id+"\"")!=std::string::npos);++other_count;}
+ const auto short_id="jkbms_second_bms_1_"+gaszu_wire::english_slug(suffix);assert(m.payload.find("\"object_id\":\""+short_id+"\"")!=std::string::npos);++other_count;}
  assert(other_count==202);
 }

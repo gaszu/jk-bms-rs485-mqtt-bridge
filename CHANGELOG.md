@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 — English presentation and display precision
+- Syssi-compatible English HA labels/IDs replace French names; explicitly distinct names for different quantities; MQTT identities/topics unchanged.
+- Publish suggested display precision from existing numeric metadata (cell voltage: 3).
+- Update reviewed migration tools/tests for exact English IDs, including 0.1.2 short names.
+
+
 ## 0.1.2 — public test source (offline development)
 
 - Short HA default entity ID suggestions `jkbms_bms_<address>_<field>` for 808 definitions; optional multi-bus prefix.

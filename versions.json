@@ -1,5 +1,5 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "status": "public-test-source-not-production-released",
   "files": {
     ".github/workflows/ci.yml": {
@@ -11,12 +11,12 @@
       "sha256": "4ed801839a5dc306917a8b7f25362b0eea320eba2d567cc1912f3126ed43db51"
     },
     "AGENTS.md": {
-      "version": "0.1.2",
-      "sha256": "6e44b08e66796c225cdfcb472c9465e53df94edc50ff8d97442aaa11643aba0d"
+      "version": "0.1.3",
+      "sha256": "683dd0f1e0deb0d332990e3c6e89b390cc5f65a012ad48ec5119fb0d6a7b2130"
     },
     "CHANGELOG.md": {
-      "version": "0.1.2",
-      "sha256": "eda9a0a77384e86724c3a51119c991e6b1b6e6906ba86b463eab6aff36cb8cba"
+      "version": "0.1.3",
+      "sha256": "10076d01535d8b6a3fa9fda5a15b15715214109a1bc92afa12548701f77351d2"
     },
     "CONTROL-FUTURE.md": {
       "version": "0.1.0",
@@ -35,24 +35,28 @@
       "sha256": "7de58f99a272bb5d7a4cbcfedb05278710be1836f9bfc4142861bccf2d5915fc"
     },
     "MIGRATION.md": {
-      "version": "0.1.2",
-      "sha256": "c85016eba9ce788185faef62019802a7aa5e8b6fd984d55234dba753e7bc0eec"
+      "version": "0.1.3",
+      "sha256": "b5e888c2354eb3816b7bec955f30ad1c45efd652121d8982db08534e83c7fa01"
     },
     "NOTICE": {
       "version": "0.1.0",
       "sha256": "b655cc4711dc5984ea261ce8f4ed82c2358a8407145166828e76354254e24d75"
     },
     "README.md": {
-      "version": "0.1.2",
-      "sha256": "45f9aad17827f9b4e91b67fad0e19e7f2590561379ba7f95a715c8ce39cb9c23"
+      "version": "0.1.3",
+      "sha256": "bb33058bfa7d3bee49ffa24146590ec4a2c45ac1b937e224b98e0eeaa14f3cb7"
     },
     "SETTINGS.md": {
-      "version": "0.1.2",
-      "sha256": "12bad4f5a29169b68394832e53b16b784fc674fd4b921afd39408d049d83f094"
+      "version": "0.1.3",
+      "sha256": "cfba8a5eedbbee72a3795287f55ec8cb43f8c911c152149f6ee99743c8dde854"
+    },
+    "SYSSI-NAMING.md": {
+      "version": "0.1.3",
+      "sha256": "a01d6083e53300b6f682f89e6a44b36fe3b00cf20fdff526354a6f8469cebe60"
     },
     "TELEMETRY.md": {
-      "version": "0.1.2",
-      "sha256": "a52de65c9a4b1ba6eb2765009c1860efa8e42c981cd8175d555ad2b79de1bfe4"
+      "version": "0.1.3",
+      "sha256": "10552465aeea3bc0cd8c381902bd649f05301b0043e9a328e1d032f3e1fd68e8"
     },
     "assets/branding/gaszu-logo.png": {
       "version": "0.0.2",
@@ -66,9 +70,13 @@
       "version": "0.1.2",
       "sha256": "24fb86d6e77dbd34c5ea173398bafe3da1f2454d3d713a9379872289125999db"
     },
+    "components/gaszu_rs485_reader/entity_presentation.h": {
+      "version": "0.1.3",
+      "sha256": "d95e17169c394d9129f14a8a92b6a641de3fd9a856416affacbea15cc5b56114"
+    },
     "components/gaszu_rs485_reader/extra_fields.h": {
-      "version": "0.1.0",
-      "sha256": "4814cd40ed705697ba21cde7e8a1dee0cdbf1dc3667ca79180f67aed807fab70"
+      "version": "0.1.3",
+      "sha256": "2a28b58413f00275c65e57f82f2e39e25ea7cf221a9e8a2c374423251f26f911"
     },
     "components/gaszu_rs485_reader/field_contract.h": {
       "version": "0.0.2",
@@ -79,8 +87,8 @@
       "sha256": "2ac12aaf412f73e2d0f03cd36955ec0376a71ec6cfd9f89493ee31b288b2850d"
     },
     "components/gaszu_rs485_reader/reader.h": {
-      "version": "0.1.2",
-      "sha256": "b4a955537d1ffb8644e5abefb4ec781313e4a4d87a2ef756dda72820bc9872f2"
+      "version": "0.1.3",
+      "sha256": "f8eb7ac3da9c5addc0d22076cb9511d422e17c58afe4b7d1adeeeb3abc398dba"
     },
     "components/gaszu_rs485_reader/wire_decoder.h": {
       "version": "0.1.0",
@@ -123,12 +131,12 @@
       "sha256": "1d39f8763e3549ca282df291ba64913071cbea2479cefcb872b4fc1402b2c18e"
     },
     "examples/waveshare-native.yaml": {
-      "version": "0.1.2",
-      "sha256": "5db007b216c660ebfa11388ada411dfaa3f126c65ce3dad0d3e16ba2c88efb46"
+      "version": "0.1.3",
+      "sha256": "74231a5d6ea5c954300912d52c886e139457d8e62c3bb07535001eabb7dfbbf8"
     },
     "gaszu-rs485-mqtt-bridge.yaml": {
-      "version": "0.1.2",
-      "sha256": "d9805aa13affa6171ba3a891dc028d59ce0f1671b6e8677a2b98c09845b1a3bf"
+      "version": "0.1.3",
+      "sha256": "31bf519a1d8d7862fb5b9d820d670ea9c46410f6e0d1b89dade3f9ee531d7500"
     },
     "requirements.txt": {
       "version": "0.0.2",
@@ -159,20 +167,20 @@
       "sha256": "177ae65acd361a6f0f074fa961ad0c839712d7ab894e20fc02b487a5eb3ff741"
     },
     "tests/reader.cpp": {
-      "version": "0.1.2",
-      "sha256": "32df7863a67ae0c928b1a2d639a1821f637d0beb8e5bf057247c44fac26daafb"
+      "version": "0.1.3",
+      "sha256": "cd23063c8fd05b5c0bb72dd101cd5154b870651d777962085f195e6e4e9afd85"
     },
     "tests/test_entity_id_plan.py": {
-      "version": "0.1.2",
-      "sha256": "7ab6b984ce5d0f8e757236fb95f10f55f55fd3856ebe6051064f7b6aa7e9af9f"
+      "version": "0.1.3",
+      "sha256": "43532e853027a63e28bee94efc617f1705a0efa319e0c594fde899e3bb21cfa4"
     },
     "tests/test_ha_registry_rename.py": {
-      "version": "0.1.2",
-      "sha256": "18de6064ee348307e34264b6f7540305f5f42aa7f7602c53ef42de1480c1593e"
+      "version": "0.1.3",
+      "sha256": "bae9fb292ae0e5be521704850746cdeb0b0587e4c6f6502d4fa10172cfd0ab75"
     },
     "tests/test_passive_scope.py": {
-      "version": "0.1.2",
-      "sha256": "eb01880eac458f1edd85eba0e1f82be94c10f4c3ece21db0222fcc49ca04c424"
+      "version": "0.1.3",
+      "sha256": "33e40bf40324a5fadafec1f27bd7f641222e6caf0380db4e00066937eb5df63a"
     },
     "tests/test_register_allowlist.py": {
       "version": "0.1.0",
@@ -187,12 +195,12 @@
       "sha256": "f2744716a979dfd3e057ee685499774118df72debd9da9e3be73ecd2a0f83a17"
     },
     "tools/ha_registry_rename.py": {
-      "version": "0.1.2",
-      "sha256": "ce67b11f993687fa583f329bb4895ffff82ebb7c1f42e2afa72c3a7f0b60b3ae"
+      "version": "0.1.3",
+      "sha256": "f13097f4a1d54e350e6a51f5a034fc5f295b36bf7d1ec1052ec51ad3d854ec18"
     },
     "tools/plan_entity_ids.py": {
-      "version": "0.1.2",
-      "sha256": "141ac7bb2cc409292f40a9bcea02a6a398123b79ea5fc7d00e7c1aaf2e6a197e"
+      "version": "0.1.3",
+      "sha256": "d6624d4116ce8ed48ffa4a8a44928bbdbdc6871446ad1da781162a7b247c4493"
     }
   }
 }

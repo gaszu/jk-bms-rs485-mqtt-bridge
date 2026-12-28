@@ -7,6 +7,7 @@
 #include "esphome/components/time/real_time_clock.h"
 #include "freshness.h"
 #include "wire_decoder.h"
+#include "entity_presentation.h"
 #include <array>
 #include <cstdio>
 #include <string>
@@ -107,20 +108,21 @@ class Reader : public Component, public uart::UARTDevice {
   bool discover(uint8_t address,unsigned index){
     const auto f=gaszu_wire::meta(index);const auto b=base(address),d=device(address);
     const std::string suffix=(f.diagnostic?"_diag_":"_")+lowercase(f.key);
-    const auto id=d+suffix,object=entity_object(address)+suffix;
+    const auto id=d+suffix,object=entity_object(address)+(f.diagnostic?"_diag_":"_")+gaszu_wire::english_slug(lowercase(f.key));
     const std::string domain=f.binary?"binary_sensor":"sensor";
     const std::string state=b+(f.diagnostic?"/diagnostics/":"/")+f.key;
-    const std::string label=index==63?"Stan komunikacji BMS":index==64?"Ostatnia poprawna DATA":index==65?"Wiek DATA":f.key;
+    const std::string label=gaszu_wire::english_label(index,lowercase(f.key));
     std::string json="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+object+"\",\"default_entity_id\":\""+domain+"."+object+"\",\"state_topic\":\""+state+"\"";
     if(f.binary)json+=",\"payload_on\":\"1\",\"payload_off\":\"0\"";
     if(!f.unit.empty())json+=",\"unit_of_measurement\":\""+f.unit+"\"";
+    if(!f.binary&&f.decimals>0)json+=",\"suggested_display_precision\":"+std::to_string(f.decimals);
     if(!f.cls.empty())json+=",\"device_class\":\""+f.cls+"\"";
     if(f.diagnostic)json+=",\"entity_category\":\"diagnostic\"";
     else{json+=",\"expire_after\":"+std::to_string((freshness_ms_+999)/1000);if(!f.binary&&!f.unit.empty()&&f.unit!="s")json+=",\"state_class\":\"measurement\"";}
     json+=",\"availability_mode\":\"all\",\"availability\":[{\"topic\":\""+bridge()+"/availability\"},{\"topic\":\""+b+(f.diagnostic?"/diagnostics/seen":"/availability")+"\"}";
     if(f.unsupported&&!stage_candidate_)json+=",{\"topic\":\""+b+"/unsupported\"}";
     if(index==64)json+=",{\"topic\":\""+b+"/diagnostics/time_valid\"}";
-    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.2\"}}";
+    json+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(address)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.3\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",json,true);
   }
   // Additional fields have their own diagnostic entity IDs and per-field
@@ -128,28 +130,30 @@ class Reader : public Component, public uart::UARTDevice {
   bool discover_extended(uint8_t a,unsigned idx){
     const auto b=base(a),d=device(a);
     bool setting=false,diag=false,binary=false;unsigned diagnostic=0;
-    std::string key,label,unit;
-    if(idx<gaszu_wire::data_field_count){const auto &f=gaszu_wire::data_fields[idx];key=f.key;label=f.label;unit=f.unit;binary=f.binary;}
-    else if((idx-=gaszu_wire::data_field_count)<gaszu_wire::setup_field_count){setting=true;const auto &f=gaszu_wire::setup_fields[idx];key=f.key;label=f.label;unit=f.unit;binary=f.binary;}
+    std::string key,label,unit;unsigned decimals=0;
+    if(idx<gaszu_wire::data_field_count){const auto &f=gaszu_wire::data_fields[idx];key=f.key;label=f.label;unit=f.unit;binary=f.binary;decimals=f.decimals;}
+    else if((idx-=gaszu_wire::data_field_count)<gaszu_wire::setup_field_count){setting=true;const auto &f=gaszu_wire::setup_fields[idx];key=f.key;label=f.label;unit=f.unit;binary=f.binary;decimals=f.decimals;}
     else {setting=true;diag=true;diagnostic=idx-gaszu_wire::setup_field_count;
-      const char *keys[]={"reason","last_setup_at","last_setup_age"};const char *labels[]={"Stan nastaw BMS","Ostatnia poprawna SETUP","Wiek SETUP"};
+      const char *keys[]={"reason","last_setup_at","last_setup_age"};const char *labels[]={"BMS settings status","Last valid SETUP","SETUP age"};
       if(diagnostic>=3)return false;
       key=keys[diagnostic];label=labels[diagnostic];if(diagnostic==2)unit="s";
     }
     const std::string group=setting?"settings":"data",domain=binary?"binary_sensor":"sensor";
     const std::string suffix=std::string(setting?"_setting_":"_data_")+(diag?"diag_":"")+key;
-    const auto id=d+suffix,object=entity_object(a)+suffix;
+    const auto id=d+suffix,object=entity_object(a)+"_"+gaszu_wire::english_slug(suffix.substr(1));
+    label=gaszu_wire::english_name(suffix.substr(1),label);
     const auto topic=b+"/"+group+"/"+(diag?"diagnostics/":"")+key;
     std::string j="{\"name\":\""+label+"\",\"unique_id\":\""+id+"\",\"object_id\":\""+object+"\",\"default_entity_id\":\""+domain+"."+object+"\",\"state_topic\":\""+topic+"\",\"entity_category\":\"diagnostic\"";
     if(binary)j+=",\"payload_on\":\"1\",\"payload_off\":\"0\"";
     if(!unit.empty())j+=",\"unit_of_measurement\":\""+unit+"\"";
+    if(!binary&&decimals>0)j+=",\"suggested_display_precision\":"+std::to_string(decimals);
     if(diag&&diagnostic==1)j+=",\"device_class\":\"timestamp\"";
     if(!diag)j+=",\"expire_after\":"+std::to_string(((setting?setup_freshness_ms_:freshness_ms_)+999)/1000);
     j+=",\"availability_mode\":\"all\",\"availability\":[{\"topic\":\""+bridge()+"/availability\"},{\"topic\":\""+b+(setting?(diag?"/diagnostics/seen":"/settings/availability"):"/availability")+"\"}";
     if(!diag)j+=",{\"topic\":\""+topic+"/availability\"}";
     if(diag&&diagnostic>0)j+=",{\"topic\":\""+b+"/settings/seen\"}";
     if(diag&&diagnostic==1)j+=",{\"topic\":\""+b+"/settings/time_valid\"}";
-    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.2\"}}";
+    j+="],\"device\":{\"identifiers\":[\""+d+"\"],\"name\":\"JK-BMS "+std::to_string(a)+"\",\"manufacturer\":\"JK-BMS\",\"model\":\"JK-BMS RS485 (passive)\",\"sw_version\":\"0.1.3\"}}";
     return send(discovery_+"/"+domain+"/"+id+"/config",j,true);
   }
   std::string utc_timestamp(){
@@ -185,7 +189,7 @@ class Reader : public Component, public uart::UARTDevice {
     if(!p.setup_diag_pending&&uptime_ms_-p.setup_diag_ms>=10000u){p.setup_diag_pending=true;p.setup_diag_step=0;}
     if(p.setup_diag_pending){bool ok=true;const auto prefix=b+"/diagnostics/";
       switch(p.setup_diag_step){
-        case 0:ok=send(prefix+"reason",fresh?"Nastawy aktualne (pasywny odczyt SETUP)":p.setup_seen?"Brak świeżych poprawnych nastaw SETUP":"Nie zaobserwowano poprawnej ramki SETUP",false);break;
+        case 0:ok=send(prefix+"reason",fresh?"Settings current (passive SETUP)":p.setup_seen?"No fresh valid SETUP":"No valid SETUP frame observed",false);break;
         case 1:if(p.last_setup_at.empty())ok=send(b+"/time_valid","offline",true);else ok=send(prefix+"last_setup_at",p.last_setup_at,false)&&send(b+"/time_valid","online",true);break;
         case 2:if(p.setup_seen)ok=send(prefix+"last_setup_age",std::to_string((uptime_ms_-p.setup_seen_ms)/1000),false);break;
       }
@@ -223,7 +227,7 @@ class Reader : public Component, public uart::UARTDevice {
       const std::string prefix=b+"/diagnostics/";
       bool ok=true;
       switch(p.diag_step){
-        case 0:ok=send(prefix+"reason",fresh?(stage_candidate_?"Dane aktualne; status ładowania: profil kandydacki JK02":"Dane aktualne; status ładowania wyłączony do weryfikacji"):"Brak świeżej poprawnej ramki DATA",false);break;
+        case 0:ok=send(prefix+"reason",fresh?(stage_candidate_?"DATA current; charging status: candidate JK02 profile":"DATA current; charging status disabled pending verification"):"No fresh valid DATA",false);break;
         case 1:
           if(p.last_at.empty())ok=send(prefix+"time_valid","offline",true);
           else ok=send(prefix+"last_data_at",p.last_at,false)&&send(prefix+"time_valid","online",true);

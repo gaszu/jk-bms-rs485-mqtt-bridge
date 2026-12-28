@@ -1,6 +1,8 @@
 # Exact historical 66-entity contract and independent evidence
 
-In 0.1.2 HA default entity suggestions are `jkbms_bms_<address>_<field>`; device/unique IDs and MQTT topics retain the original bridge namespace. For 0.1.0 additional fields see [SETTINGS.md](SETTINGS.md). The original 66 identities remain unchanged.
+Since 0.1.2 HA default entity suggestions are `jkbms_bms_<address>_<field>`; device/unique IDs and MQTT topics retain the original bridge namespace. For 0.1.0 additional fields see [SETTINGS.md](SETTINGS.md). The original 66 identities remain unchanged.
+
+In 0.1.3 visible labels are English and fractional numeric fields carry their existing precision in MQTT Discovery; the 64 cell voltages explicitly use three decimals. The legacy keys below are transport keys only. See [Syssi-compatible naming](SYSSI-NAMING.md) for all user-facing suffixes.
 
 ## Supported profile and limits
 

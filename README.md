@@ -1,4 +1,4 @@
-# GASZU RS485 MQTT Bridge — firmware experiment 0.1.2
+# GASZU RS485 MQTT Bridge — firmware experiment 0.1.3
 
 ![GASZU Royal emblem](assets/branding/gaszu-logo.png)
 
@@ -22,7 +22,7 @@ Static addressing is optional and disabled in the example. No network identifier
 credentials or device addresses from a real installation are included. Configuration
 validation is not authorization to flash firmware or connect it to a live bus.
 
-**Public test source 0.1.2, not a production release or installed replacement.** The Waveshare
+**Public test source 0.1.3, not a production release or installed replacement.** The Waveshare
 ESP32-S3-RS485-CAN device receives the existing JK-BMS traffic, validates complete
 transactions, decodes manufacturer register-page fields, and publishes native
 MQTT Discovery. YamBMS remains the only master on RS485-2. No HA add-on decoder,
@@ -39,10 +39,19 @@ YamBMS (master) <====== RS485-2 ======> JK-BMS addresses 1..15
                    -> MQTT publisher -> broker -> Home Assistant
 ```
 
-## New in 0.1.2: short HA entity ID suggestions
+## New in 0.1.3: English entities and exact cell voltage display
+All Home Assistant labels are English. Matching parameters use the same suffix
+as Syssi BLE (e.g. cell_voltage_1, state_of_charge, balancing); distinct quantities use independent English names. See [the full mapping](SYSSI-NAMING.md); internal MQTT unique IDs and state/config topics are
+unchanged for compatibility. Cell voltage discovery explicitly suggests three
+decimal places (millivolts), including minimum, maximum, average and delta.
+The numeric payload, decoding, and read-only safety are unchanged.
+Existing HA entity IDs require the reviewed rename procedure; user precision
+overrides can take precedence over discovery suggestions.
+
+## 0.1.2 baseline: short HA entity ID suggestions
 
 All 808 default entity ID suggestions follow `jkbms_bms_<address>_<field>`,
-for example `binary_sensor.jkbms_bms_1_balance_action`. The configurable
+for example `binary_sensor.jkbms_bms_1_balancing`. The configurable
 `entity_id_prefix` defaults to `jkbms`; choose distinct prefixes for multiple
 buses. MQTT unique IDs, device identifiers, state and discovery topics retain
 the technical bridge ID. Existing HA registry entries **will not rename
