@@ -3,10 +3,12 @@
 // verified real capture envelope and independent BLE comparison. Licensing
 // review required before a complete MIT release; do not treat as production.
 #include "field_contract.h"
+#include "extra_fields.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 namespace gaszu_wire {
 struct Observation {
@@ -14,6 +16,7 @@ struct Observation {
   uint32_t voltage_mv=0, balance_setup_at=0;
   int32_t current_ma=0;
   std::array<uint16_t,16> cells{};
+  ExtraValues<data_field_count> extras;
   std::array<int64_t,telemetry_count> raw{};
   std::array<bool,telemetry_count> present{};
   void put(unsigned i,int64_t n){if(i<telemetry_count){raw[i]=n;present[i]=true;}}
@@ -46,7 +49,8 @@ class Decoder {
   void expire_setup(uint32_t now,uint32_t ttl){for(auto &entry:setup_)if(entry.valid&&uint32_t(now-entry.at)>=ttl)entry.valid=false;}
   uint32_t accepted=0, settings=0, rejected=0;
   template<class F> void feed(uint8_t byte,F emit){feed(byte,0,30000,emit);}
-  template<class F> void feed(uint8_t byte,uint32_t now,uint32_t ttl,F emit){
+  template<class F> void feed(uint8_t byte,uint32_t now,uint32_t ttl,F emit){feed(byte,now,ttl,emit,[](const SettingsObservation&){});}
+  template<class F,class S> void feed(uint8_t byte,uint32_t now,uint32_t ttl,F emit,S emit_setup){
     data_[used_++]=byte;
     if(used_<length)return;
     const uint8_t *p=data_.data(),*record=p+11,*ack=record+300;
@@ -68,7 +72,14 @@ class Decoder {
         // Manufacturer SETUP page 0x1000 has the same observed six-byte
         // envelope. CellCount and BalanEN at page offsets 108 and 120.
         uint32_t count=little32(record+114),enabled=little32(record+126);
-        setup_[p[0]]={count==16&&enabled<=1,uint8_t(enabled),now};
+        const uint32_t reported_address=little32(record+270);
+        // Bound SETUP to the independently echoed address and captured cell
+        // profile. A conflicting embedded address invalidates settings only.
+        const bool valid=count==16&&reported_address==p[0];
+        setup_[p[0]]={valid&&enabled<=1,uint8_t(enabled),now};
+        SettingsObservation settings_value;settings_value.address=p[0];settings_value.at=now;settings_value.valid=valid;
+        if(valid)decode_extra(record,setup_fields,settings_value.values);else ++rejected;
+        emit_setup(settings_value);
       }
       else{
         Observation out;
@@ -137,7 +148,27 @@ class Decoder {
       const uint16_t seconds=little16(record+278);v.put(42,record[280]);
       if(seconds<=65530u&&(record[280]!=0||seconds==0))v.put(41,seconds);
     }
+    decode_extra(record,data_fields,v.extras);
+    // Raw report has five temperature channels plus MOS. Respect the
+    // documented presence bit for canonical TempBat3 (not historical BLE 3).
+    for(size_t i=0;i<data_field_count;++i){const char *key=data_fields[i].key;
+      if((!std::strcmp(key,"manufacturer_tempbat3")&&!(probes&8u))||(!std::strcmp(key,"balance_state")&&v.extras.raw[i]>2)||
+         ((!std::strcmp(key,"pack_voltage_precise")||!std::strcmp(key,"reported_cell_average"))&&v.extras.raw[i]==0))v.extras.present[i]=false;
+    }
     return true;
+  }
+  template<size_t N> static void decode_extra(const uint8_t *record,const ExtraField (&fields)[N],ExtraValues<N> &out){
+    // All bounds are also checked statically against the 299-byte body.
+    for(size_t i=0;i<N;++i){const auto &f=fields[i];if(f.offset+f.width>299||f.width==0||f.width>4)continue;
+      const uint8_t *p=record+f.offset;
+      uint32_t word=0;for(unsigned j=0;j<f.width;++j)word|=uint32_t(p[j])<<(8*j);
+      if(!f.mask&&!f.sign&&word==(f.width==4?UINT32_MAX:((1u<<(8*f.width))-1)))continue;
+      int64_t n=f.sign?(f.width==4?signed32(p):f.width==2?signed16(p):int64_t(int8_t(*p))):int64_t(word);
+      if(f.sign&&(n==INT32_MIN||(f.width==2&&n==INT16_MIN)||(f.width==2&&n==INT16_MAX)))continue;
+      if(f.bit>=0)n=(word>>f.bit)&1u;
+      if(f.boolean_enum&&(n!=0&&n!=1))continue;
+      out.raw[i]=n;out.present[i]=true;
+    }
   }
   struct Setup {bool valid=false;uint8_t enabled=0;uint32_t at=0;};
   bool stage_candidate_=false;

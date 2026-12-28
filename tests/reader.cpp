@@ -3,38 +3,60 @@
 #include "wire.cpp"
 #undef main
 #include "reader.h"
+#include <iostream>
 int main(int argc,char **){
  using namespace esphome; using namespace esphome::gaszu_rs485_reader;
  mqtt::MQTTClientComponent broker; mqtt::global_mqtt_client=&broker;
  time::RealTimeClock rtc;
  const bool candidate=argc==2;
- Reader r; r.set_stage_candidate(candidate);r.set_bridge_id("bench");r.set_discovery_prefix("homeassistant");r.set_freshness_ms(10000);r.set_time(&rtc);
+ Reader r; r.set_stage_candidate(candidate);r.set_bridge_id("gaszu-esp32-bench");r.set_discovery_prefix("homeassistant");r.set_freshness_ms(10000);r.set_setup_freshness_ms(20000);r.set_time(&rtc);
  auto steps=[&](unsigned n){for(unsigned j=0;j<n;++j){r.loop();++clock_ms;}};
  auto data=[&](int a,bool setup=false){for(auto x:frame(a,setup))r.rx.push_back(x);};
  auto count=[&](std::string t,std::string p){unsigned n=0;for(auto &m:broker.messages)if(m.topic==t&&m.payload==p)++n;return n;};
- std::string bridge="jkbms_bridge/bench";
+ std::string bridge="jkbms_bridge/gaszu-esp32-bench";
  auto address=[&](int a){return bridge+"/BMS_"+std::to_string(a);};
- steps(50);assert(count(bridge+"/availability","online")==1);assert(count(address(2)+"/availability","offline")==1);
+ steps(100);assert(count(bridge+"/availability","online")==1);assert(count(address(2)+"/availability","offline")==1);
+ data(5,true);steps(2); // SETUP alone must never create a phantom BMS
  for(int a=1;a<=4;++a){data(a,true);data(a);steps(2);}
- steps(220);std::set<std::string> cfg,states;unsigned unsupported=0;
- for(auto&m:broker.messages){if(m.topic.find("/config")!=std::string::npos){assert(m.retain);cfg.insert(m.topic);if(m.payload.find("/unsupported")!=std::string::npos)++unsupported;}
+ steps(900);std::set<std::string> cfg,states;unsigned unsupported=0;size_t max_config_packet=0;
+ for(auto&m:broker.messages){if(m.topic.find("/config")!=std::string::npos){assert(m.retain);max_config_packet=std::max(max_config_packet,m.payload.size()+m.topic.size());assert(m.payload.size()+m.topic.size()<2048);assert(m.payload.find("command_topic")==std::string::npos);cfg.insert(m.topic);if(m.payload.find("/unsupported")!=std::string::npos)++unsupported;}
   if(m.topic.find("/BMS_")!=std::string::npos&&!m.retain)states.insert(m.topic);}
- assert(cfg.size()==264&&unsupported==(candidate?0:8));assert(states.size()==(candidate?264:256));
+ assert(cfg.size()==808&&unsupported==(candidate?0:8));assert(states.size()==(candidate?808:800));
+ unsigned original=0;for(auto &topic:cfg)if(topic.find("_setting_")==std::string::npos&&topic.find("_data_")==std::string::npos)++original;
+ // Original diagnostic IDs contain last_data_at/age and must be counted too.
+ unsigned old_diag=0;for(auto &topic:cfg)if(topic.find("_diag_last_data_")!=std::string::npos)++old_diag;
+ assert(original+old_diag==264);std::cout << "MQTT discovery definitions " << cfg.size() << "; max topic+payload " << max_config_packet << " B\n";
+ for(int a=1;a<=4;++a)for(unsigned i=0;i<gaszu_wire::field_count;++i){auto f=gaszu_wire::meta(i);auto key=f.key;for(char &c:key)if(c>='A'&&c<='Z')c=char(c+('a'-'A'));auto id="jkbms_gaszu-esp32-bench_bms_"+std::to_string(a)+(f.diagnostic?"_diag_":"_")+key;assert(cfg.count("homeassistant/"+std::string(f.binary?"binary_sensor":"sensor")+"/"+id+"/config"));}
  for(int a=1;a<=4;++a){
   assert(count(address(a)+"/availability","online")==1);
   assert(count(address(a)+"/Switch_Balance","1")==1);
   assert(count(address(a)+"/SOC_pourcentage","55")==1);
   assert(count(address(a)+"/diagnostics/last_data_at","2026-01-01T12:00:00Z")==1);
   assert(count(address(a)+"/unsupported","offline")==1);
+  assert(count(address(a)+"/settings/availability","online")==1);
+  assert(count(address(a)+"/settings/balanen","1")==1);
+  assert(count(address(a)+"/settings/balanen/availability","online")==1);
+  assert(count(address(a)+"/data/alarm_cell_overvoltage","0")==1);
   if(candidate){assert(count(address(a)+"/charge_status","0")==1&&count(address(a)+"/charge_status_time","0")==1);}else assert(!states.count(address(a)+"/charge_status")&&!states.count(address(a)+"/charge_status_time"));
  }
- assert(count(address(5)+"/availability","online")==0);
- clock_ms+=9900;data(3);steps(1);clock_ms+=100;steps(32);
+ assert(count(address(5)+"/availability","online")==0);assert(count(address(5)+"/settings/availability","online")==0);
+ clock_ms+=9900;data(3);steps(1);clock_ms+=100;steps(400);
  assert(count(address(2)+"/availability","offline")==2);assert(count(address(3)+"/availability","offline")==1);
- broker.connected=false;steps(2);data(3);steps(1);broker.connected=true;steps(50);
- assert(count(bridge+"/availability","online")==2);assert(count(address(3)+"/availability","offline")==2);assert(count(address(3)+"/availability","online")==1);
- const unsigned last_count=count(address(3)+"/diagnostics/last_data_at","2026-01-01T12:00:00Z");rtc.valid=false;data(3);steps(80);broker.fail=true;steps(20);assert(count(address(3)+"/availability","online")==1);
- broker.fail=false;steps(240);assert(count(address(3)+"/availability","online")==2);
+ assert(count(address(2)+"/settings/availability","offline")==1); // data stale, SETUP independently still fresh
+ // Renew DATA only, allow SETUP to expire separately.
+ clock_ms+=10000;data(3);steps(400);assert(count(address(3)+"/settings/availability","offline")==2);assert(count(address(3)+"/availability","online")>=1);
+ // New SETUP makes settings available, without requiring new DATA.
+ data(3,true);steps(400);assert(count(address(3)+"/settings/availability","online")==2);
+ // A documented setting receives invalid enum: only it goes unavailable.
+ auto setting=frame(3,true);setting[11+126]=3;unsigned sum=0;for(unsigned i=0;i<299;++i)sum+=setting[11+i];setting[310]=uint8_t(sum);
+ for(auto b:setting)r.rx.push_back(b);
+ steps(400);assert(count(address(3)+"/settings/balanen/availability","offline")>=1);assert(count(address(3)+"/settings/availability","online")==2);
+ const unsigned prior_data_online=count(address(3)+"/availability","online");
+ const unsigned prior_settings_offline=count(address(3)+"/settings/availability","offline");
+ broker.connected=false;steps(2);data(3);steps(1);broker.connected=true;steps(100);
+ assert(count(bridge+"/availability","online")==2);assert(count(address(3)+"/settings/availability","offline")==prior_settings_offline+1);assert(count(address(3)+"/availability","online")==prior_data_online);
+ const unsigned last_count=count(address(3)+"/diagnostics/last_data_at","2026-01-01T12:00:00Z");rtc.valid=false;data(3);steps(80);broker.fail=true;steps(20);assert(count(address(3)+"/availability","online")==prior_data_online);
+ broker.fail=false;steps(900);assert(count(address(3)+"/availability","online")==prior_data_online+1);
  assert(count(address(3)+"/diagnostics/last_data_at","2026-01-01T12:00:00Z")==last_count); // no clock => no fake new timestamp
  assert(count(address(3)+"/diagnostics/time_valid","offline")>=2);
 }

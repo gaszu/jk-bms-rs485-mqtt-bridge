@@ -22,7 +22,8 @@ jobs:
           /tmp/gaszu-reader-test
           /tmp/gaszu-reader-test candidate
           python3 -B tests/test_passive_scope.py
-          python3 -B -m unittest discover -s docs/register-catalog -p test_catalog.py
+          python3 -B tests/test_register_allowlist.py
+          python3 -B docs/register-catalog/test_catalog.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,6 +45,9 @@ jobs:
           sed '/rx_pin: GPIO18/a\  tx_pin: GPIO17' examples/waveshare-native.yaml > examples/reject-tx.yaml
           if esphome config examples/reject-tx.yaml > /tmp/tx-check.log 2>&1; then exit 1; fi
           grep 'Passive sniffer forbids TX' /tmp/tx-check.log
+          sed '/rx_pin: GPIO18/a\  flow_control_pin: GPIO17' examples/waveshare-native.yaml > examples/reject-flow.yaml
+          if esphome config examples/reject-flow.yaml > /tmp/flow-check.log 2>&1; then exit 1; fi
+          grep 'Passive sniffer forbids TX' /tmp/flow-check.log
       - name: Full pinned target compilation on manual CI run (never upload)
         if: github.event_name == 'workflow_dispatch'
         run: esphome compile examples/candidate-test.yaml

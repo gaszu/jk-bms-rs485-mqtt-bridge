@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0 — public test source (offline development)
+
+- 63 passive read-only SETUP settings, 70 DATA diagnostics, three SETUP freshness diagnostics.
+- Preserves 66 previous MQTT definitions, 202/device, 808 for four; separate SETUP validity, embedded address check, per-field availability.
+- Manufacturer factual V1.0/V1.1 catalog and explicit exclusions; model/HW/FW absent, no fabricated data.
+- Actual ESP32-S3 compile passed; no OTA, release or HA changes.
+
 ## 0.0.2 — public test source (offline development)
 
 - Exact 66-entity scalar MQTT interface; four-pack synthetic regression verifies
@@ -9,8 +16,6 @@
   preserved physical BLE probe identity, per-field invalidity and diagnostic UTC/age.
 - Explicit opt-in stage candidate, default disabled. No TX, no commands, no OTA.
 - Target ESPHome pinned, original approved branding and source manifest.
-- Independent official register catalog: V1.0 and V1.1, 618 fields,
-  source provenance and offline coverage tests.
 
 ## 0.0.1 — initial offline experiment
 

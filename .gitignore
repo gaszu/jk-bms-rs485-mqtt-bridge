@@ -8,3 +8,5 @@ examples/candidate-test.yaml
 examples/reject-tx.yaml
 build-only.yaml
 *.log
+
+examples/reject-flow.yaml

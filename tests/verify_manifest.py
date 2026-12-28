@@ -4,7 +4,7 @@ import hashlib, json, subprocess
 root=Path(__file__).resolve().parents[1]
 manifest=json.loads((root/'versions.json').read_text())
 def forbidden(p):
-    return any(x in ('.git','.esphome','__pycache__','secrets.yaml','build-only.yaml','candidate-test.yaml','reject-tx.yaml') for x in Path(p).parts) or p.endswith(('.pcap','.bin','.pyc','.log')) or ('capture' in Path(p).name and p.endswith('.json'))
+    return any(x in ('.git','.esphome','__pycache__','secrets.yaml','build-only.yaml','candidate-test.yaml','reject-tx.yaml','reject-flow.yaml') for x in Path(p).parts) or p.endswith(('.pcap','.bin','.pyc','.log')) or ('capture' in Path(p).name and p.endswith('.json'))
 files={p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and not forbidden(p.relative_to(root).as_posix()) and p.name!='versions.json'}
 if (root/'.git').exists():
     tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().strip('\0').split('\0'))

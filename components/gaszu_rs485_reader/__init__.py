@@ -24,6 +24,7 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Optional("charge_stage_profile", default="disabled"): cv.one_of("disabled", "jk02_32s_candidate", lower=True),
     cv.Optional("discovery_prefix", default="homeassistant"): topic_id,
     cv.Optional("freshness_ms", default=30000): cv.int_range(min=10000, max=3600000),
+    cv.Optional("setup_freshness_ms", default=60000): cv.int_range(min=10000, max=3600000),
 }).extend(cv.COMPONENT_SCHEMA).extend(uart.UART_DEVICE_SCHEMA)
 
 _uart_schema = uart.final_validate_device_schema(
@@ -50,6 +51,7 @@ async def to_code(config):
     cg.add(var.set_bridge_id(config["bridge_id"]))
     cg.add(var.set_discovery_prefix(config["discovery_prefix"]))
     cg.add(var.set_freshness_ms(config["freshness_ms"]))
+    cg.add(var.set_setup_freshness_ms(config["setup_freshness_ms"]))
     clock = await cg.get_variable(config["time_id"])
     cg.add(var.set_time(clock))
     cg.add(var.set_stage_candidate(config["charge_stage_profile"] == "jk02_32s_candidate"))

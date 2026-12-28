@@ -1,8 +1,8 @@
-# GASZU RS485 MQTT Bridge — firmware experiment 0.0.2
+# GASZU RS485 MQTT Bridge — firmware experiment 0.1.0
 
 ![GASZU Royal emblem](assets/branding/gaszu-logo.png)
 
-**Public test source 0.0.2, not a production release or installed replacement.** The Waveshare
+**Public test source 0.1.0, not a production release or installed replacement.** The Waveshare
 ESP32-S3-RS485-CAN device receives the existing JK-BMS traffic, validates complete
 transactions, decodes manufacturer register-page fields, and publishes native
 MQTT Discovery. YamBMS remains the only master on RS485-2. No HA add-on decoder,
@@ -19,7 +19,21 @@ YamBMS (master) <====== RS485-2 ======> JK-BMS addresses 1..15
                    -> MQTT publisher -> broker -> Home Assistant
 ```
 
-## What the experiment implements
+## New in 0.1.0: passive settings and additional DATA
+
+The existing 66 per-BMS MQTT definitions remain unchanged in identity and
+semantics. New **63 read-only SETUP settings, 70 additional DATA diagnostics,
+3 separate SETUP age/status diagnostics**: 202 definitions per addressed BMS,
+808 for four. The 63 settings are read-only (252 for four modules). All additions are
+diagnostics, no command entities. Public regression fixtures are synthetic. Default mode
+800 meaningful synthetic state topics, candidate bench 808; 8 prior phase
+definitions remain unavailable by default, full live validation outstanding.
+Detailed field list, exclusions, primary provenance and independent SETUP
+freshness are in [SETTINGS.md](SETTINGS.md). The full V1.0/V1.1 factual source
+catalog is separate in [docs/register-catalog](docs/register-catalog/README.md).
+Independent project source: https://github.com/gaszu/jk-bms-rs485-mqtt-bridge .
+
+## Existing 0.0.2 baseline (preserved)
 
 - **66 compatible MQTT Discovery identities per observed BMS: 61 sensors and
   five binary sensors.** Four addresses produce 264 definitions. The current
@@ -37,10 +51,10 @@ YamBMS (master) <====== RS485-2 ======> JK-BMS addresses 1..15
   availability, native LWT. Bounded queue of one latest observation per address;
   round-robin publication, no unbounded retry queue. Setup validity separate from
   DATA freshness. Timestamp only from synchronized UTC clock; age monotonic.
-- Independent protocol research found structural alignment of the DATA and SETUP
-  payload profiles with manufacturer register pages 0x1200 and 0x1000. The
-  mapping is not a guarantee of firmware-wide compatibility. No private
-  observations or captures are published; only synthetic tests are distributed.
+- Independent protocol research supports structural alignment of the DATA and
+  SETUP payload profiles with manufacturer register pages 0x1200 and 0x1000.
+  This mapping does not prove firmware-wide compatibility. Only synthetic tests
+  are distributed, not private observations or captures.
 - **Read-only**: no TX, command topics, write registers, active polling, reset or
   control. See [future optional control and full settings discovery](CONTROL-FUTURE.md).
 
@@ -48,8 +62,7 @@ Full tested contract and limitations: [TELEMETRY.md](TELEMETRY.md).
 
 ## Hardware and setup
 
-Clone this repository and use `examples/waveshare-native.yaml` with its local
-component `components/` (no third-party external-component source). The
+Use `examples/waveshare-native.yaml` with local component `components/`; original
 ESPHome receiver GPIO18 RX, GPIO21 forced LOW by boot 700, 115200 baud 8N1 with
 4096-byte RX buffer. No TX or automatic direction control. Supply and termination
 must follow manufacturer documentation. Bench-verify reset/boot/OTA direction
@@ -93,8 +106,8 @@ python3 -B tests/test_passive_scope.py
 Private capture replay is supported as a local argument to `gaszu-wire-test`;
 add `candidate` as second argument to explicitly test that experimental profile.
 No capture, actual measurements, credentials, or firmware images are distributed.
-The host synthetic MQTT/UART/RTC test verifies 264 discovery definitions; 256
-meaningful scalar topics in default mode (8 explicitly unavailable), and 264
+The host synthetic MQTT/UART/RTC test verifies all 808 definitions; 800
+meaningful scalar topics in default mode (8 explicitly unavailable), and 808
 in candidate opt-in mode when valid SETUP and UTC are available. Tests cover
 reconnect/independent expiry/clock failure,
 field validity and no control. Static tests ensure future control comments stay
@@ -106,9 +119,6 @@ remain required. No installation or release performed.
 ## Provenance
 
 Manufacturer primary sources are listed in [TELEMETRY.md](TELEMETRY.md).
-The independent [official register catalog](docs/register-catalog/README.md)
-contains 618 field records across two protocol versions, with source hashes
-and tests. It is documentation only, not a runtime decoder or write API.
 The receiver/adapter were written independently using independent protocol observations,
 manufacturer register facts and existing MQTT *interface contract*. The author
 has previously seen earlier reference work, so no clean-room claim. MIT-marked

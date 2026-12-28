@@ -10,7 +10,7 @@ esphome:
   friendly_name: GASZU RS485 MQTT Bridge
   project:
     name: gaszu.jk-bms-rs485-mqtt-bridge
-    version: 0.0.2
+    version: 0.1.0
   on_boot:
     priority: 700
     then:
@@ -80,6 +80,7 @@ gaszu_rs485_reader:
   bridge_id: ${bridge_id}
   discovery_prefix: ${discovery_prefix}
   freshness_ms: ${freshness_ms}
+  setup_freshness_ms: 60000
 
 # FUTURE CONTROL ONLY — design placeholder, intentionally not a valid component
 # gaszu_independent_controller:  # does not exist in this firmware

@@ -1,4 +1,6 @@
-# Exact 66-entity contract and independent evidence
+# Exact historical 66-entity contract and independent evidence
+
+For 0.1.0 additional fields see [SETTINGS.md](SETTINGS.md). The original 66 identities remain unchanged.
 
 ## Supported profile and limits
 

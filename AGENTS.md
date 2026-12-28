@@ -1,4 +1,4 @@
-# GASZU direct firmware experiment — 0.0.2
+# GASZU direct firmware experiment — 0.1.0
 
 - This is public test source, an offline prototype, not a release or installation candidate. No
   live changes, OTA, BMS commands, or second master without explicit user
@@ -37,6 +37,12 @@
   discovery sw_version, README, changelog, and versions manifest. Version each
   changed file; do not make a release, flash an ESP32, or retire the old addon
   until explicit authorization and verified tests.
+
+- SETUP and DATA independently timestamped/fresh, embedded SETUP address must
+  match request/ACK. Expose only documented selected 16S fields within record
+  bounds. Read-only diagnostics with per-field availability, no phantom devices
+  from SETUP alone. Keep 63 SETUP/70 DATA extension facts and excluded ranges
+  in SETTINGS.md; preserve existing 66 identities and profile gating.
 
 - Register catalog is documentary only, independently compiled from manufacturers’
   technical facts. Keep model/FW and transport evidence separate; preserve
