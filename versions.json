@@ -127,8 +127,8 @@
       "sha256": "d5b5b4b346e35d2859d7e38487714ad762bfce618aedc550953af97e69bb4e9d"
     },
     "gaszu-rs485-mqtt-bridge.yaml": {
-      "version": "0.1.0",
-      "sha256": "8a10ae52c7b6e76b1917e47d4c1116ae419b19f8f4c8e5fed9a0ab5303bb9102"
+      "version": "0.1.1",
+      "sha256": "0be21783bbcf1cee6fa5fd89aadaeb33eba6f45618c97a8172f04999158d6297"
     },
     "requirements.txt": {
       "version": "0.0.2",
@@ -163,8 +163,8 @@
       "sha256": "79e4566d2c568fb8de65461004e95de8fd6930608ee9f20159f1ae28e13f259b"
     },
     "tests/test_passive_scope.py": {
-      "version": "0.1.0",
-      "sha256": "252609454f9965734c993072288bfa20842dea618a17a0921460cda1c5966f2a"
+      "version": "0.1.1",
+      "sha256": "34a7a3bccc93e6ea9ceb8bfe94fc79d2b137836079e5d802685ac38cdb04f447"
     },
     "tests/test_register_allowlist.py": {
       "version": "0.1.0",
