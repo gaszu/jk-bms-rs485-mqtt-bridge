@@ -1,0 +1,101 @@
+# Public standalone test configuration 0.1.0. Project's own pinned component.
+# No live installation or OTA is authorized by this example.
+# Replace secrets in your local ESPHome secrets.yaml; never publish them.
+substitutions:
+  node_name: gaszu-rs485-mqtt-bridge
+  bridge_id: gaszu-esp32-bench
+  discovery_prefix: homeassistant
+  freshness_ms: '30000'
+esphome:
+  name: ${node_name}
+  friendly_name: GASZU RS485 MQTT Bridge
+  project:
+    name: gaszu.jk-bms-rs485-mqtt-bridge
+    version: 0.1.0
+  on_boot:
+    priority: 700
+    then:
+      - output.turn_off: rs485_de
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+logger:
+  baud_rate: 0
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Optional static addressing: define these keys locally before uncommenting.
+  # use_address: !secret bridge_address
+  # manual_ip:
+  #   static_ip: !secret bridge_address
+  #   gateway: !secret bridge_gateway
+  #   subnet: !secret bridge_subnet
+output:
+  - platform: gpio
+    pin: GPIO21
+    id: rs485_de
+uart:
+  id: jkbms_rx
+  rx_pin: GPIO18
+  baud_rate: 115200
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 4096
+mqtt:
+  broker: !secret mqtt_broker
+  port: !secret mqtt_port
+  username: !secret mqtt_user
+  password: !secret mqtt_password
+  discovery: false
+  discover_ip: false
+  reboot_timeout: 0s
+  topic_prefix: jkbms_bridge/${bridge_id}
+  log_topic:
+  birth_message:
+    topic: jkbms_bridge/${bridge_id}/availability
+    # Stay unavailable until per-address retained statuses are reset.
+    payload: offline
+    qos: 1
+    retain: true
+  will_message:
+    topic: jkbms_bridge/${bridge_id}/availability
+    payload: offline
+    qos: 1
+    retain: true
+  shutdown_message:
+    topic: jkbms_bridge/${bridge_id}/availability
+    payload: offline
+    qos: 1
+    retain: true
+time:
+  - platform: sntp
+    id: bridge_time
+    timezone: UTC
+    servers: [!secret ntp_server]
+external_components:
+  - source:
+      type: git
+      url: https://github.com/gaszu/jk-bms-rs485-mqtt-bridge
+      ref: bf35fcb294d0e881079b49e3567fba54541f750e
+      path: components
+    refresh: never
+    components: [gaszu_rs485_reader]
+gaszu_rs485_reader:
+  uart_id: jkbms_rx
+  time_id: bridge_time
+  # Candidate only after independent profile approval; default stays disabled.
+  charge_stage_profile: disabled
+  bridge_id: ${bridge_id}
+  discovery_prefix: ${discovery_prefix}
+  freshness_ms: ${freshness_ms}
+  setup_freshness_ms: 60000
+
+# FUTURE CONTROL ONLY — design placeholder, intentionally not a valid component
+# gaszu_independent_controller:  # does not exist in this firmware
+#   enabled: false
+#   transport: dedicated_rs485_1_or_other_verified_channel
+#   model_profile: separately_verified_manufacturer_profile
+# An independent interface, explicit authorization, field validation and readback
+# are required. Never add TX/flow_control to the passive RS485-2 UART above.

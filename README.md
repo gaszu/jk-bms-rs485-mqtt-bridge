@@ -2,6 +2,26 @@
 
 ![GASZU Royal emblem](assets/branding/gaszu-logo.png)
 
+**Complete public ESPHome configuration:** [gaszu-rs485-mqtt-bridge.yaml](gaszu-rs485-mqtt-bridge.yaml).
+Download this single file into your ESPHome configuration directory; it retrieves
+this project's own component from the fixed source commit. No separate component
+copy or third-party external component is required. Add the following keys to your
+local `secrets.yaml`, keeping its other entries unchanged (values below are placeholders):
+
+```yaml
+wifi_ssid: YOUR_WIFI_SSID
+wifi_password: YOUR_WIFI_PASSWORD
+mqtt_broker: YOUR_MQTT_BROKER
+mqtt_port: 1883
+mqtt_user: YOUR_MQTT_USER
+mqtt_password: YOUR_MQTT_PASSWORD
+ntp_server: YOUR_NTP_SERVER
+```
+
+Static addressing is optional and disabled in the example. No network identifiers,
+credentials or device addresses from a real installation are included. Configuration
+validation is not authorization to flash firmware or connect it to a live bus.
+
 **Public test source 0.1.0, not a production release or installed replacement.** The Waveshare
 ESP32-S3-RS485-CAN device receives the existing JK-BMS traffic, validates complete
 transactions, decodes manufacturer register-page fields, and publishes native
@@ -62,7 +82,8 @@ Full tested contract and limitations: [TELEMETRY.md](TELEMETRY.md).
 
 ## Hardware and setup
 
-Use `examples/waveshare-native.yaml` with local component `components/`; original
+Use the standalone YAML above. For development from a local checkout, alternatively
+use `examples/waveshare-native.yaml` with local `components/`. The
 ESPHome receiver GPIO18 RX, GPIO21 forced LOW by boot 700, 115200 baud 8N1 with
 4096-byte RX buffer. No TX or automatic direction control. Supply and termination
 must follow manufacturer documentation. Bench-verify reset/boot/OTA direction

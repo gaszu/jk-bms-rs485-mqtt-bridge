@@ -39,6 +39,8 @@ jobs:
           mqtt_password: bench-placeholder
           ntp_server: 127.0.0.1
           EOF
+          cp examples/secrets.yaml secrets.yaml
+          esphome config gaszu-rs485-mqtt-bridge.yaml
           esphome config examples/waveshare-native.yaml
           sed 's/charge_stage_profile: disabled/charge_stage_profile: jk02_32s_candidate/' examples/waveshare-native.yaml > examples/candidate-test.yaml
           esphome config examples/candidate-test.yaml

@@ -12,11 +12,21 @@ class PassiveScope(unittest.TestCase):
         self.assertNotRegex(code, r'\b(?:write_byte|write_array|write_str|subscribe|subscribe_json)\s*\(')
         self.assertNotIn('gaszu_independent_controller', code)
     def test_yaml_rx_only(self):
-        text = (ROOT / 'examples/waveshare-native.yaml').read_text()
+        for path in ('examples/waveshare-native.yaml', 'gaszu-rs485-mqtt-bridge.yaml'):
+            self.check_receive_only_yaml(path)
+    def check_receive_only_yaml(self, path):
+        text = (ROOT / path).read_text()
         active = '\n'.join(line.split('#', 1)[0] for line in text.splitlines())
         self.assertRegex(active, r'(?m)^\s*rx_pin:\s*GPIO18\s*$')
         self.assertNotRegex(active, r'(?m)^\s*(tx_pin|flow_control_pin|gaszu_independent_controller|command_topic)\s*:')
         self.assertIn('output.turn_off: rs485_de', active)
         self.assertIn('pin: GPIO21', active)
+        if path == 'gaszu-rs485-mqtt-bridge.yaml':
+            self.assertIn('url: https://github.com/gaszu/jk-bms-rs485-mqtt-bridge', active)
+            self.assertIn('ref: bf35fcb294d0e881079b49e3567fba54541f750e', active)
+            self.assertIn('path: components', active)
+            self.assertIn('refresh: never', active)
+            self.assertIn('charge_stage_profile: disabled', active)
+            self.assertNotRegex(active, r'(?m)^\s*(static_ip|use_address|gateway|subnet)\s*:')
 if __name__ == '__main__':
     unittest.main()

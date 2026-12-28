@@ -4,7 +4,7 @@
   "files": {
     ".github/workflows/ci.yml": {
       "version": "0.1.0",
-      "sha256": "8b1ca7a646329743152dff73f1923c183ab721e5d4192653934a04d98d8847cd"
+      "sha256": "e71a35ea389c34fd4d476f436ea86813bf84ead2d0f8b85d533d103900ba01b4"
     },
     ".gitignore": {
       "version": "0.1.0",
@@ -16,7 +16,7 @@
     },
     "CHANGELOG.md": {
       "version": "0.1.0",
-      "sha256": "c413861e693caef3fb098f0bb01d846158700635d2564f5dcd5af460f1b86f92"
+      "sha256": "e993dc924733a1d9e7d4c45638f62973f8f2fb7b4113ca27b12596831ec8d5e2"
     },
     "CONTROL-FUTURE.md": {
       "version": "0.1.0",
@@ -40,7 +40,7 @@
     },
     "README.md": {
       "version": "0.1.0",
-      "sha256": "59335f083dd3f03cb8600f4925675c2be0094d47120007d30210c3ee629fef51"
+      "sha256": "334faa61f6257ccd816eb1d6cc44946fde4b38a9eeded4927dfd3be440f24ccf"
     },
     "SETTINGS.md": {
       "version": "0.1.0",
@@ -122,6 +122,10 @@
       "version": "0.1.0",
       "sha256": "dedee90e1888bb026b1ca946192a9127d99a23c267752c183d14c83eba8ea6e5"
     },
+    "gaszu-rs485-mqtt-bridge.yaml": {
+      "version": "0.1.0",
+      "sha256": "8a10ae52c7b6e76b1917e47d4c1116ae419b19f8f4c8e5fed9a0ab5303bb9102"
+    },
     "requirements.txt": {
       "version": "0.0.2",
       "sha256": "cf7ca1119480b6bde27803ac8836f7bfc27ecc4310a80c0d6413accdb27082ed"
@@ -155,8 +159,8 @@
       "sha256": "9650b962b060f141b7f1a62829ab3f24ccafb159c0a7917c23e8d348f9c5289a"
     },
     "tests/test_passive_scope.py": {
-      "version": "0.0.1",
-      "sha256": "d8435775522f2fbfdd52ead2e563db9c9c7861c5d2ce6471f350dc5f6b8bd9dc"
+      "version": "0.1.0",
+      "sha256": "252609454f9965734c993072288bfa20842dea618a17a0921460cda1c5966f2a"
     },
     "tests/test_register_allowlist.py": {
       "version": "0.1.0",

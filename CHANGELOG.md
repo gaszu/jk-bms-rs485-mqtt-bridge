@@ -6,6 +6,7 @@
 - Preserves 66 previous MQTT definitions, 202/device, 808 for four; separate SETUP validity, embedded address check, per-field availability.
 - Manufacturer factual V1.0/V1.1 catalog and explicit exclusions; model/HW/FW absent, no fabricated data.
 - Actual ESP32-S3 compile passed; no OTA, release or HA changes.
+- Complete standalone public YAML with pinned own Git source; local secrets only.
 
 ## 0.0.2 — public test source (offline development)
 
